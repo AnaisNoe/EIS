@@ -1,93 +1,106 @@
-import os
-import glob
 import pandas as pd
+import glob
+import os
 
-def consolidate_csv_files(input_folder, output_file_path, separator=';', max_time=96):
+def process_and_concat_csvs(input_folder, output_filepath):
     """
-    Reads all CSV files from a folder, transposes chronological data 
-    into columns, limits data to a maximum time, and merges them into a single CSV.
+    Reads multiple CSV files, cleans the data, filters rows, 
+    and concatenates them into a single wide-format CSV.
     """
-    # Get all CSV files in the input folder
-    csv_files = glob.glob(os.path.join(input_folder, "*.csv"))
+    all_samples = []
     
-    if not csv_files:
-        print(f"Error: No CSV files found in the directory: {input_folder}")
+    # 1. Grab all CSV files in the target directory
+    # Adjust the extension/pattern if necessary
+    file_pattern = os.path.join(input_folder, "*.csv")
+    file_list = sorted(glob.glob(file_pattern))
+    
+    if not file_list:
+        print(f"No CSV files found in {input_folder}")
         return
 
-    consolidated_rows = []
-
-    print(f"Processing {len(csv_files)} files...")
-
-    for file_path in csv_files:
-        # The file name becomes the Sample_nb
-        sample_name = os.path.splitext(os.path.basename(file_path))[0]
-        
+    for sample_idx, file_path in enumerate(file_list, start=1):
+        # 2. Read the CSV safely
+        # sep=';' handles the standard delimiter.
+        # on_bad_lines='skip' ignores completely malformed rows (extra rogue commas/semicolons).
         try:
-            df = pd.read_csv(file_path, sep=separator)
+            df = pd.read_csv(file_path, sep=';', on_bad_lines='skip', engine='python')
         except Exception as e:
             print(f"Error reading {file_path}: {e}")
             continue
             
+        # Drop empty columns (often caused by trailing semicolons) and empty rows
+        df = df.dropna(axis=1, how='all')
+        df = df.dropna(how='all')
+        
         if 'Time (h)' not in df.columns:
-            print(f"Column 'Time (h)' not found in {sample_name}. Skipping file.")
+            print(f"'Time (h)' column missing in {os.path.basename(file_path)}. Skipping file.")
             continue
-
-        # Convert 'Time (h)' to numeric in case of formatting issues
-        df['Time (h)'] = pd.to_numeric(df['Time (h)'], errors='coerce')
-        
-        # Filter out rows where Time is greater than max_time (e.g., 96h)
-        df = df[df['Time (h)'] <= max_time].copy()
-
-        # Handle duplicate times (e.g., two measurements at t=24)
-        # Convert to string and remove '.0' for cleaner column names if they are integers
-        df['Time_id'] = df['Time (h)'].astype(str).apply(lambda x: x[:-2] if x.endswith('.0') else x)
-        
-        df['occurrence'] = df.groupby('Time (h)').cumcount()
-        # If there are duplicates, append a suffix _1, _2, etc.
-        df.loc[df['occurrence'] > 0, 'Time_id'] = df['Time_id'] + '_' + df['occurrence'].astype(str)
-        
-        # Initialize the dictionary for this sample's row
-        row_data = {'Sample_nb': sample_name}
-        
-        # Iterate through each time row of the file
-        for _, row in df.iterrows():
-            t = row['Time_id']
             
-            for col in df.columns:
-                # Ignore the time tracking columns when generating data columns
-                if col not in ['Time (h)', 'Time_id', 'occurrence']:
-                    # Optional: Clean the column name (remove brackets for [NaCl] and replace spaces)
-                    clean_col = col.replace('[', '').replace(']', '').replace(' ', '_')
-                    
-                    # Build the final column name (e.g., NaCl_t0)
-                    column_name = f"{clean_col}_t{t}"
-                    row_data[column_name] = row[col]
-                    
-        consolidated_rows.append(row_data)
-
-    # Create the global DataFrame from the list of dictionaries
-    df_final = pd.DataFrame(consolidated_rows)
-    
-    # Replace any missing values (NaN) with empty strings
-    df_final = df_final.fillna("")
-    
-    # Create the output directory if it doesn't exist
-    output_dir = os.path.dirname(output_file_path)
-    if output_dir and not os.path.exists(output_dir):
-        os.makedirs(output_dir)
+        # 3. Apply Filtering Rules
+        # Keep only data up to 96 hours
+        df = df[df['Time (h)'] <= 96]
         
-    # Save the global file
-    df_final.to_csv(output_file_path, sep=separator, index=False)
-    print(f"\nMerge completed successfully! Global file saved at: {output_file_path}")
+        # User explicitly requested to keep only ONE line for Time == 96
+        mask_96 = df['Time (h)'] == 96
+        df = df[~(mask_96 & df.duplicated(subset=['Time (h)'], keep='first'))]
+        
+        # 4. Generate the Time Labels (handling duplicates dynamically)
+        # e.g., if '24' appears twice, they become t24_0 and t24_1
+        counts = df.groupby('Time (h)').cumcount()
+        total_counts = df.groupby('Time (h)')['Time (h)'].transform('count')
+        
+        time_labels = []
+        for t, count_idx, total in zip(df['Time (h)'], counts, total_counts):
+            # Convert to integer if it's a whole number (e.g., 24.0 -> 24)
+            t_int = int(t) if t == int(t) else t
+            
+            if total > 1:
+                time_labels.append(f"t{t_int}_{count_idx}")
+            else:
+                time_labels.append(f"t{t_int}")
+        
+        df['Time_Label'] = time_labels
+        
+        # 5. Rename columns to match the requested output format exactly
+        rename_map = {
+            '[NaCl]': 'NaCl',
+            'CPEc T': 'CPEc_T',
+            'CPEc P': 'CPEc_P',
+            'CPE ct T': 'CPE_ct_T',
+            'CPE ct P': 'CPE_ct_P',
+            'R 0.1 EIS (Ω)': 'R_0.1_EIS_(Ω)'
+        }
+        df = df.rename(columns=rename_map)
+        
+        # 6. Flatten the dataframe into a single row dictionary
+        value_cols = ['NaCl', 'Rs', 'CPEc_T', 'CPEc_P', 'Rc', 'CPE_ct_T', 'CPE_ct_P', 'Rct', 'R_0.1_EIS_(Ω)', 'Type']
+        
+        # Start the row data with the Sample Number
+        filename = os.path.basename(file_path).replace('.csv', '')
+        row_dict = {'Sample_nb': filename} # Or use f"Sample_{sample_idx}" if preferred
+        
+        for _, row in df.iterrows():
+            t_label = row['Time_Label']
+            for col in value_cols:
+                if col in row:
+                    row_dict[f"{col}_{t_label}"] = row[col]
+        
+        all_samples.append(row_dict)
+        
+    # 7. Compile all processed samples into one final DataFrame
+    if all_samples:
+        final_df = pd.DataFrame(all_samples)
+        
+        # Save to CSV using the requested semicolon separator
+        final_df.to_csv(output_filepath, sep=';', index=False)
+        print(f"Success! Concatenated {len(all_samples)} files into '{output_filepath}'.")
+    else:
+        print("No valid data found to process.")
 
+# --- Execute the script ---
+# Define the folder containing your sample CSVs and the desired output filename
 if __name__ == "__main__":
-    print("--- CSV Consolidator (Time to Columns) ---")
+    INPUT_FOLDER = "../raw_csv_files"
+    OUTPUT_FILE = "../EIS_concatenated_data.csv"
     
-    # Ask the user for input and output paths
-    input_dir = input("Enter the folder containing your initial CSV files (e.g., C:/MyData): ").strip('"')
-    output_path = input("Enter the full path for the final CSV file (e.g., C:/Results/Summary.csv): ").strip('"')
-    sep = input("Enter the CSV separator (; or ,) [Default: ;]: ") or ';'
-    
-    consolidate_csv_files(input_dir, output_path, separator=sep, max_time=96)
-    
-    input("\nPress Enter to exit...")
+    process_and_concat_csvs(INPUT_FOLDER, OUTPUT_FILE)
