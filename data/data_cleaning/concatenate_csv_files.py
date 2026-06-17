@@ -68,12 +68,12 @@ def process_and_concat_csvs(input_folder, output_filepath):
             'CPEc P': 'CPEc_P',
             'CPE ct T': 'CPE_ct_T',
             'CPE ct P': 'CPE_ct_P',
-            'R 0.1 EIS': 'R_0.1_EIS'
+            'R 0.1 EIS (Ω)': 'R_0.1_EIS'
         }
         df = df.rename(columns=rename_map)
         
         # 6. Flatten the dataframe into a single row dictionary
-        value_cols = ['NaCl', 'Rs', 'CPEc_T', 'CPEc_P', 'Rc', 'CPE_ct_T', 'CPE_ct_P', 'Rct', 'R_0.1_EIS_(Ω)', 'Type']
+        value_cols = ['NaCl', 'Rs', 'CPEc_T', 'CPEc_P', 'Rc', 'CPE_ct_T', 'CPE_ct_P', 'Rct', 'R_0.1_EIS', 'Type']
         
         # Start the row data with the Sample Number
         filename = os.path.basename(file_path).replace('.csv', '')
@@ -99,6 +99,7 @@ def process_and_concat_csvs(input_folder, output_filepath):
 
 # --- Execute the script ---
 # Define the folder containing your sample CSVs and the desired output filename
+
 if __name__ == "__main__":
     INPUT_FOLDER = "../raw_csv_files"
     OUTPUT_FILE = "../EIS_metal_concatenated_data.csv"
