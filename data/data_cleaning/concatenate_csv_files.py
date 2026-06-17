@@ -68,7 +68,7 @@ def process_and_concat_csvs(input_folder, output_filepath):
             'CPEc P': 'CPEc_P',
             'CPE ct T': 'CPE_ct_T',
             'CPE ct P': 'CPE_ct_P',
-            'R 0.1 EIS (Ω)': 'R_0.1_EIS_(Ω)'
+            'R 0.1 EIS': 'R_0.1_EIS'
         }
         df = df.rename(columns=rename_map)
         
@@ -101,6 +101,6 @@ def process_and_concat_csvs(input_folder, output_filepath):
 # Define the folder containing your sample CSVs and the desired output filename
 if __name__ == "__main__":
     INPUT_FOLDER = "../raw_csv_files"
-    OUTPUT_FILE = "../EIS_concatenated_data.csv"
+    OUTPUT_FILE = "../EIS_metal_concatenated_data.csv"
     
     process_and_concat_csvs(INPUT_FOLDER, OUTPUT_FILE)
