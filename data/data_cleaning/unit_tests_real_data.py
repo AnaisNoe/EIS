@@ -20,8 +20,8 @@ def test_real_data_processing():
     
     # 3. Extract the rows corresponding to your two specific samples.
     # /!\ REPLACE these strings with the actual names of your CSV files (without the .csv extension)
-    sample_1_name = "01_2021-11-08" 
-    sample_2_name = "02_2021-11-23"
+    sample_1_name = "001_2021-11-08" 
+    sample_2_name = "002_2021-11-23"
     
     sample1_data = df_out[df_out['Sample_nb'] == sample_1_name]
     sample2_data = df_out[df_out['Sample_nb'] == sample_2_name]
@@ -36,7 +36,7 @@ def test_real_data_processing():
     
     # Validation of time t=0
     assert row_s1['Rs_t0'] == pytest.approx(11.9)
-    assert row_s1['R_0.1_EIS_(Ω)_t0'] == pytest.approx(19926000.0)
+    assert row_s1['R_0.1_EIS_t0'] == pytest.approx(19926000.0)
     
     # Validation of duplicate 24h handling
     assert row_s1['NaCl_t24_0'] == pytest.approx(0.5)
@@ -46,17 +46,17 @@ def test_real_data_processing():
     
     # Validation of 96h (Ensure only the FIRST row was kept)
     assert row_s1['NaCl_t96'] == pytest.approx(3.5)
-    assert row_s1['R_0.1_EIS_(Ω)_t96'] == pytest.approx(1077500.0)
+    assert row_s1['R_0.1_EIS_t96'] == pytest.approx(1077500.0)
 
     # --- VERIFICATIONS FOR SAMPLE 2 (The clean, but long one) ---
     
     # Validation of time t=0
     assert row_s2['Rs_t0'] == pytest.approx(11.9)
-    assert row_s2['R_0.1_EIS_(Ω)_t0'] == pytest.approx(1142600000.0)
+    assert row_s2['R_0.1_EIS_t0'] == pytest.approx(1142600000.0)
     
     # Validation of 96h (Ensure only the FIRST row was kept here as well)
     assert row_s2['NaCl_t96'] == pytest.approx(3.5)
-    assert row_s2['R_0.1_EIS_(Ω)_t96'] == pytest.approx(307550.0)
+    assert row_s2['R_0.1_EIS_t96'] == pytest.approx(307550.0)
     
     # CRUCIAL validation of the maximum time filter
     # Sample 2 goes up to 120h. Ensure these columns were not created.

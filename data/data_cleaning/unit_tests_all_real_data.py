@@ -70,7 +70,7 @@ def test_all_real_data_processing():
         'CPE ct T': 'CPE_ct_T',
         'CPE ct P': 'CPE_ct_P',
         'Rct': 'Rct',
-        'R 0.1 EIS (Ω)': 'R_0.1_EIS_(Ω)',
+        'R 0.1 EIS (Ω)': 'R_0.1_EIS',
         'Type': 'Type'
     }
 

@@ -9,6 +9,7 @@ Prerequisites:
 """
 
 import os
+import re
 import pandas as pd
 
 def extract_csv_from_excel(excel_path, output_folder=None, separator=';', encoding='utf-8-sig'):
@@ -49,12 +50,16 @@ def extract_csv_from_excel(excel_path, output_folder=None, separator=';', encodi
             # Read the specific sheet
             df = pd.read_excel(excel_path, sheet_name=sheet_name)
             
+            # --- MODIFICATION ICI ---
+            # On détecte les nombres au début du nom de la feuille et on force 3 chiffres
+            padded_sheet_name = re.sub(r'^(\d+)', lambda m: m.group(1).zfill(3), sheet_name)
+            # ------------------------
+            
             # Clean the sheet name to use as a file name (remove forbidden characters)
-            clean_file_name = "".join([c for c in sheet_name if c.isalpha() or c.isdigit() or c in ' _-']).rstrip()
+            clean_file_name = "".join([c for c in padded_sheet_name if c.isalpha() or c.isdigit() or c in ' _-']).rstrip()
             csv_path = os.path.join(output_folder, f"{clean_file_name}.csv")
             
             # Save as CSV
-            # 'utf-8-sig' is recommended so that special characters display correctly in Excel
             df.to_csv(csv_path, index=False, sep=separator, encoding=encoding)
             print(f"  -> Saved: {csv_path}")
             
@@ -63,11 +68,11 @@ def extract_csv_from_excel(excel_path, output_folder=None, separator=';', encodi
     except Exception as e:
         print(f"\nAn error occurred during extraction: {str(e)}")
 
+
 if __name__ == "__main__":
     print("--- Excel to CSV Converter (By Sheet) ---")
-    file_path = input("Enter the full path or name of the Excel file (e.g., data.xlsx): ").strip('"')
-    output_folder = input("Enter the full path or name of the output folder (e.g., output/): ").strip('"')
-    sep = input("Enter the desired CSV separator (; or ,) [Default: ;]: ") or ';'
-    
-    extract_csv_from_excel(file_path, output_folder=output_folder, separator=sep)
+    INPUT_FILE = "../EIS_metal_data_copy_for_work.xlsx"
+    OUTPUT_FOLDER = "../raw_csv_files"
+    extract_csv_from_excel(INPUT_FILE, output_folder=OUTPUT_FOLDER, separator=';')
+
     input("\nPress Enter to exit...")

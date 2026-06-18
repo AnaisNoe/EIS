@@ -20,7 +20,7 @@ def setup_dummy_csvs(tmp_path):
     output_file = tmp_path / "output.csv"
     
     # Données fictives avec des valeurs exactes pour tester l'intégrité
-    csv_content = """Time (h);[NaCl];Rs;CPEc T;CPEc P;Rc;CPE ct T;CPE ct P;Rct;R 0.1 EIS (Ω);Type;;;
+    csv_content = """Time (h);[NaCl];Rs;CPEc T;CPEc P;Rc;CPE ct T;CPE ct P;Rct;R 0.1 EIS;Type;;;
     0;0.5;11.9;4e-10;0.97;1436;0.0;0.0;0.0;1992;D;;;
     24;0.5;10.0;5e-10;0.94;4508;5e-8;0.69;7075;1690;D;;;
     24;3.5;4.71;6e-10;0.95;6242;0.0;0.0;0.0;1219;D;;;
@@ -67,7 +67,7 @@ def test_data_processing_rules(setup_dummy_csvs):
     
     # E. Renommage propre des colonnes
     assert 'NaCl_t0' in df_out.columns, "La colonne '[NaCl]' doit être renommée en 'NaCl'."
-    assert 'R_0.1_EIS_(Ω)_t0' in df_out.columns, "La colonne 'R 0.1 EIS (Ω)' doit être correctement formatée avec des underscores."
+    assert 'R_0.1_EIS_t0' in df_out.columns, "La colonne 'R 0.1 EIS' doit être correctement formatée avec des underscores."
 
     # ---------------------------------------------------------
     # --- VÉRIFICATIONS DE L'INTÉGRITÉ DES DONNÉES EXACTES ----
@@ -86,7 +86,7 @@ def test_data_processing_rules(setup_dummy_csvs):
 
     # H. Données au second passage 24h (t24_1)
     assert df_out['NaCl_t24_1'].iloc[0] == pytest.approx(3.5), "Valeur altérée pour NaCl_t24_1"
-    assert df_out['R_0.1_EIS_(Ω)_t24_1'].iloc[0] == 1219.0, "Valeur altérée pour R_0.1_EIS_(Ω)_t24_1"
+    assert df_out['R_0.1_EIS_t24_1'].iloc[0] == 1219.0, "Valeur altérée pour R_0.1_EIS_t24_1"
 
     # I. Données pour le 96h conservé (qui doit être la ligne avec NaCl = 3.5)
     assert df_out['NaCl_t96'].iloc[0] == pytest.approx(3.5), "La mauvaise ligne 96h a été conservée (NaCl devrait être 3.5)"
