@@ -71,8 +71,8 @@ def extract_csv_from_excel(excel_path, output_folder=None, separator=';', encodi
 
 if __name__ == "__main__":
     print("--- Excel to CSV Converter (By Sheet) ---")
-    INPUT_FILE = "../EIS_metal_data_copy_for_work.xlsx"
-    OUTPUT_FOLDER = "../raw_csv_files"
+    INPUT_FILE = "../EIS_full_data_copy_for_work.xlsx"
+    OUTPUT_FOLDER = "../raw_csv_files_full"
     extract_csv_from_excel(INPUT_FILE, output_folder=OUTPUT_FOLDER, separator=';')
 
     input("\nPress Enter to exit...")

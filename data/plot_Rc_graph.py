@@ -187,7 +187,7 @@ def main(csv_path, output_dir):
 
 if __name__ == "__main__":
     # ── À MODIFIER ────────────────────────────────────────────────────────────
-    CSV_PATH   = "EIS_metal_concatenated_data.csv"   # chemin vers le fichier CSV
+    CSV_PATH   = "EIS_full_concatenated_data.csv"   # chemin vers le fichier CSV
     OUTPUT_DIR = "../graphes/graphs_Rc"                              # dossier de sortie
     # ─────────────────────────────────────────────────────────────────────────
 

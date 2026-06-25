@@ -107,8 +107,8 @@ def process_and_concat_csvs(input_folder, output_filepath):
 
 if __name__ == "__main__":
     print("--- CSV Concatenator ---")
-    INPUT_FOLDER = "../raw_csv_files"
-    OUTPUT_FILE = "../EIS_metal_concatenated_data.csv"
+    INPUT_FOLDER = "../raw_csv_files_full"
+    OUTPUT_FILE = "../EIS_full_concatenated_data.csv"
     
     process_and_concat_csvs(INPUT_FOLDER, OUTPUT_FILE)
     input("\nPress Enter to exit...")
