@@ -8,8 +8,8 @@ import re
 from concatenate_csv_files import process_and_concat_csvs
 
 # Your actual paths
-INPUT_FOLDER = "../raw_csv_files" 
-OUTPUT_FILE = "../EIS_concatenated_data_test.csv"
+INPUT_FOLDER = "../raw_csv_files_full"  # Path to the folder containing your CSV files
+OUTPUT_FILE = "../EIS_full_concatenated_data_test.csv"
 
 def test_all_real_data_processing():
     # 1. Dynamically identify all CSV files in the input folder

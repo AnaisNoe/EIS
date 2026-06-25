@@ -7,8 +7,8 @@ from concatenate_csv_files import process_and_concat_csvs
 
 # Define the actual paths to your folders/files
 # Use the same paths you are using in your terminal
-INPUT_FOLDER = "../raw_csv_files"
-OUTPUT_FILE = "../EIS_concatenated_data_test.csv" # A temporary file dedicated to this test
+INPUT_FOLDER = "../raw_csv_files_full"  # Path to the folder containing your CSV files
+OUTPUT_FILE = "../EIS_full_concatenated_data_test.csv" # A temporary file dedicated to this test
 
 def test_real_data_processing():
     # 1. Execute the script on your REAL files
