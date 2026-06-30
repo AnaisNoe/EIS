@@ -1,0 +1,2 @@
+Data_0 : all features (var, std, tau, delta + TYPE) 24h periods (0-96)
+
