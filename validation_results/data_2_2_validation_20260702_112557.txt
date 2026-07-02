@@ -1,0 +1,8 @@
+[INFO] Reading best accuracy from: results\metal_only\excel\data_2_2_results_20260701_135429.xlsx
+[INFO] Best real accuracy (reference, from saved report) : 100.00%
+[INFO] Cœurs CPU disponibles : 12  |  N_JOBS configuré : -2
+
+--- PERMUTATION TEST (data_2_2) ---
+  [Calibration] chronométrage d'1 permutation pour estimer le temps total...
+  [Calibration] 1 permutation = 377.4s  |  n_jobs effectif = 11 (sur 12 cœurs dispo)  |  ETA estimée pour 200 permutations ≈ 01:54:21
+  Début : 2026-07-02 11:32:17  |  200 permutations à évaluer  |  n_jobs=-2

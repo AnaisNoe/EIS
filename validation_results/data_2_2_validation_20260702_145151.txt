@@ -1,0 +1,44 @@
+[INFO] Reading best accuracy from: results\metal_only\excel\data_2_2_results_20260701_135429.xlsx
+[INFO] Best real accuracy (reference, from saved report) : 100.00%
+[INFO] Cœurs CPU disponibles : 12  |  N_JOBS configuré : -2
+
+--- PERMUTATION TEST (data_2_2) --- [DÉSACTIVÉ PAR L'UTILISATEUR]
+
+--- NESTED CROSS-VALIDATION (data_2_2) ---
+  [Calibration] chronométrage d'1 fold pour estimer le temps total...
+  [Calibration] 1 fold = 284.6s  |  n_jobs effectif = 11  |  ETA estimée pour 23 folds ≈ 00:09:54
+  Début : 2026-07-02 14:56:37  |  23 folds (LOOCV) à évaluer  |  n_jobs=-2
+  Fold 01/23  sample=001_2021-11-08  y_true=D  y_pred=D  [OK]  model=Linear SVM  inner_acc=95.5%
+  Fold 02/23  sample=002_2021-11-23  y_true=D  y_pred=D  [OK]  model=Linear SVM  inner_acc=90.9%
+  Fold 03/23  sample=003_2021-12-16  y_true=D  y_pred=I  [FAIL]  model=Linear SVM  inner_acc=100.0%
+  Fold 04/23  sample=004_2022-04-04  y_true=D  y_pred=I  [FAIL]  model=Linear SVM  inner_acc=100.0%
+  Fold 05/23  sample=005_2022-06-06  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=100.0%
+  Fold 06/23  sample=006_2022-06-20  y_true=I  y_pred=D  [FAIL]  model=Linear SVM  inner_acc=100.0%
+  Fold 07/23  sample=007_2022-07-11  y_true=I  y_pred=D  [FAIL]  model=Linear SVM  inner_acc=100.0%
+  Fold 08/23  sample=008_2022-07-25  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+  Fold 09/23  sample=009_2022-07-25-2  y_true=I  y_pred=I  [OK]  model=Logistic Regression (L2)  inner_acc=90.9%
+  Fold 10/23  sample=010_2022-09-20  y_true=I  y_pred=D  [FAIL]  model=Linear SVM  inner_acc=90.9%
+  Fold 11/23  sample=011_2022-10-10  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+  Fold 12/23  sample=012_2022-10-10-2  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+  Fold 13/23  sample=013_2022-10-10-3  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+  Fold 14/23  sample=014_2022-10-10-4  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+  Fold 15/23  sample=015_2023-10-09  y_true=D  y_pred=I  [FAIL]  model=Ridge Classifier  inner_acc=95.5%
+  Fold 16/23  sample=016_2023-10-23  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+  Fold 17/23  sample=017_2023-10-30  y_true=D  y_pred=D  [OK]  model=Linear SVM  inner_acc=95.5%
+  Fold 18/23  sample=018_2024-01-08  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=100.0%
+  Fold 19/23  sample=019_2024-01-08  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+  Fold 20/23  sample=020_2024-01-29  y_true=I  y_pred=D  [FAIL]  model=Linear SVM  inner_acc=95.5%
+  Fold 21/23  sample=021_2524-02-12  y_true=D  y_pred=D  [OK]  model=Linear SVM  inner_acc=90.9%
+  Fold 22/23  sample=022_2024-02-05  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+  Fold 23/23  sample=023_2023-11-06  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=100.0%
+  Fin   : 2026-07-02 15:27:51  |  Durée totale réelle : 00:31:14
+
+=== Nested CV accuracy (unbiased estimate): 69.57% ===
+
+============================================================
+SUMMARY — data_2_2
+============================================================
+Real accuracy (from saved report)                 : 100.00%
+Null accuracy mean (label shuffling)               : [Non calculé]
+Nested CV accuracy (unbiased estimate)             : 69.57%
+Gap real vs nested CV (estimated selection bias)   : 30.43 points

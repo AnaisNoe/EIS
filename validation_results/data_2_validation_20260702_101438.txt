@@ -1,0 +1,4 @@
+[INFO] Reading best accuracy from: results\metal_only\excel\data_2_results_20260630_135512.xlsx
+[INFO] Best real accuracy (reference, from saved report) : 95.65%
+
+--- PERMUTATION TEST (data_2) ---

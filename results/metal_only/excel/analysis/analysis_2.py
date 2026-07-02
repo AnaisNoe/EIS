@@ -1,6 +1,16 @@
 """
-Analyse combinée des 6 fichiers de résultats (data_0, data_0_1, data_1, data_2, data_2_1, data_3)
+Analyse combinée des fichiers de résultats
+(data_0_1, data_1, data_2, data_2_1, data_2_2, data_3, data_3_1)
 ==================================================================================================
+
+data_0 est EXCLU volontairement de cette analyse : ce pipeline utilisait des valeurs de
+Type_ti antérieures à t96, ce qui n'est plus souhaité. Les seules cibles désormais retenues
+sont Type_t48, Type_t96, ou le tuple (Type_t24, Type_t48, Type_t72, Type_t96). Même si un
+fichier data_0_*.xlsx traîne encore dans le dossier d'entrée, le script l'ignore explicitement.
+
+On exclut aussi data_0_1 et data_1 car il travaille sur des les features de t0 à t96. On ne
+garde que les pipelines qui utilisent des features de t0 à t48, pour que la prédiction soit
+réalisable en pratique (t48 étant le dernier point de mesure disponible pour prédire Type_t96).
 
 Chaque fichier xlsx contient :
   - Des feuilles "N=2", "N=3", "N=4", "N=5" : toutes les combinaisons de features testées
@@ -10,24 +20,35 @@ Chaque fichier xlsx contient :
   - Des feuilles "consN=2" ... "consN=5" : récurrence des features dans les meilleures
     combinaisons pour ce N, colonnes : Récurrence ("x/total"), Feature
 
+Description des sources (7 au total) :
+  - data_0_1 : 24h period - no type (I/D) features - all features
+  - data_1   : output = (Type_t24, Type_t48, Type_t72, Type_t96) + 24 et 48h period features
+  - data_2   : from t0 to t48 - output = Type_t48
+  - data_2_1 : data_2 + output = (Type_t24, Type_t48, Type_t72, Type_t96)
+  - data_2_2 : from t0 to t48 - output = Type_t96
+  - data_3   : from t0 to t48 - 24h periods, output = (Type_t24, Type_t48, Type_t72, Type_t96), sans features CPEc
+  - data_3_1 : from t0 to t48 - comme data_3 mais target = Type_t96
+
 IMPORTANT — deux familles de pipelines, pas directement comparables :
-  - "classification" (data_0, data_0_1, data_2) : modèles Logistic Regression (L2),
-    Ridge Classifier, Lasso Equivalent (L1), Linear SVM. Les features "Type_avg_*"
-    sont utilisées comme PRÉDICTEURS.
+  - "classification" (data_0_1, data_2, data_2_2, data_3_1) : modèles Logistic Regression (L2),
+    Ridge Classifier, Lasso Equivalent (L1), Linear SVM. La cible est une valeur Type_tXX
+    unique (encodage ordinal = nombre de caractères 'I').
   - "ordinal_regression" (data_1, data_2_1, data_3, fichiers "*_ordinal_*") : modèles
-    Linear SVR, Ridge Regression, Lasso Regression, entraînés sur la cible ordinale
-    encodée (séquences D/I monotones -> classe 1-5). "Type" est ici la CIBLE, donc les
-    features "Type_avg_*" en sont naturellement absentes des prédicteurs.
+    Linear SVR, Ridge Regression, Lasso Regression, entraînés sur la cible tuple
+    (Type_t24, Type_t48, Type_t72, Type_t96) encodée ordinalement (séquences D/I
+    monotones -> classe 1-5). "Type" est ici la CIBLE, donc les features "Type_avg_*"
+    en sont naturellement absentes des prédicteurs.
   L'accuracy est donc calculée sur deux tâches différentes : les comparer telles
   quelles dans un même classement serait trompeur. Le script les distingue partout
   via la colonne 'pipeline_type', déduite automatiquement du nom de fichier.
 
 Ce script :
-  1. Charge tous les fichiers d'un dossier (peu importe le suffixe de date dans le nom).
-  2. Identifie la "source" (data_0, data_0_1, data_1, data_2, data_2_1, data_3) via le nom
-     du fichier (plus fiable que la colonne interne 'dataset', qui peut être identique
-     entre variantes d'un même pipeline), et le 'pipeline_type' (classification vs
-     ordinal_regression).
+  1. Charge tous les fichiers d'un dossier (peu importe le suffixe de date dans le nom),
+     en excluant explicitement toute source "data_0", "data_0_1" et "data_1" (voir plus haut).
+  2. Identifie la "source" (data_0_1, data_1, data_2, data_2_1, data_2_2, data_3, data_3_1)
+     via le nom du fichier (plus fiable que la colonne interne 'dataset', qui peut être
+     identique entre variantes d'un même pipeline), et le 'pipeline_type' (classification
+     vs ordinal_regression).
   3. Combine tout en deux DataFrames maîtres : résultats bruts + récurrences consN.
   4. Calcule une série d'analyses : meilleur modèle, meilleures combinaisons de features,
      variables les plus utilisées, stabilité inter-source, accuracy vs n_features, etc.
@@ -35,7 +56,7 @@ Ce script :
   5. Exporte tout dans un unique fichier Excel multi-feuilles + résumé imprimé en console.
 
 Usage :
-    python analyze_all_results.py /chemin/vers/dossier_avec_les_6_xlsx [--out rapport.xlsx]
+    python analyze_all_results.py /chemin/vers/dossier_avec_les_xlsx [--out rapport.xlsx]
 
 Si aucun dossier n'est donné, le script cherche dans le dossier courant.
 """
@@ -53,8 +74,11 @@ import pandas as pd
 # 1. Chargement et identification des sources
 # ----------------------------------------------------------------------------
 
-# Ordre attendu des 6 pipelines (sert aussi à trier les sorties de façon lisible)
-EXPECTED_SOURCES = ["data_0", "data_0_1", "data_1", "data_2", "data_2_1", "data_3"]
+# Ordre attendu des 7 pipelines retenus (sert aussi à trier les sorties de façon lisible)
+EXPECTED_SOURCES = ["data_2", "data_2_1", "data_2_2", "data_3", "data_3_1"]
+
+# Sources explicitement exclues de l'analyse (cibles utilisant des Type_ti < t96 : plus voulu)
+EXCLUDED_SOURCES = {"data_0", "data_0_1", "data_1"}
 
 # Le nom de fichier ressemble à : data_0_1_results_20260630_121928.xlsx
 #                              ou : data_1_ordinal_results_20260630_131429.xlsx
@@ -126,12 +150,23 @@ def load_workbook_results(path: str) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def load_all(folder: str) -> tuple[pd.DataFrame, pd.DataFrame]:
-    paths = sorted(glob.glob(os.path.join(folder, "*_results_*.xlsx")))
-    if not paths:
+    all_paths = sorted(glob.glob(os.path.join(folder, "*_results_*.xlsx")))
+    if not all_paths:
         # fallback: tout .xlsx du dossier
-        paths = sorted(glob.glob(os.path.join(folder, "*.xlsx")))
-    if not paths:
+        all_paths = sorted(glob.glob(os.path.join(folder, "*.xlsx")))
+    if not all_paths:
         sys.exit(f"Aucun fichier .xlsx trouvé dans {folder}")
+
+    # On exclut explicitement toute source listée dans EXCLUDED_SOURCES (data_0),
+    # même si le fichier est encore présent dans le dossier.
+    paths, skipped = [], []
+    for p in all_paths:
+        if find_source_label(p) in EXCLUDED_SOURCES:
+            skipped.append(p)
+        else:
+            paths.append(p)
+    if not paths:
+        sys.exit(f"Aucun fichier .xlsx valide trouvé dans {folder} (tout était exclu)")
 
     all_raw, all_cons = [], []
     found_sources = []
@@ -145,9 +180,13 @@ def load_all(folder: str) -> tuple[pd.DataFrame, pd.DataFrame]:
     print(f"Fichiers chargés ({len(paths)}) :")
     for p, s in zip(paths, found_sources):
         print(f"  - {os.path.basename(p)}  ->  source = '{s}'")
+    if skipped:
+        print(f"\nFichiers ignorés volontairement (source exclue {EXCLUDED_SOURCES}) :")
+        for p in skipped:
+            print(f"  - {os.path.basename(p)}")
     missing = [s for s in EXPECTED_SOURCES if s not in found_sources]
     if missing:
-        print(f"  /!\\ Sources attendues manquantes : {missing}")
+        print(f"\n  /!\\ Sources attendues manquantes : {missing}")
 
     raw_df = pd.concat(all_raw, ignore_index=True)
     cons_df = pd.concat(all_cons, ignore_index=True)
@@ -379,7 +418,7 @@ def print_summary(raw_df: pd.DataFrame, cons_df: pd.DataFrame) -> None:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", nargs="?", default=".", help="Dossier contenant les 6 fichiers xlsx")
+    parser.add_argument("folder", nargs="?", default="../.", help="Dossier contenant les 6 fichiers xlsx")
     parser.add_argument("--out", default="rapport_analyse_combinee.xlsx", help="Nom du fichier de sortie")
     args = parser.parse_args()
 

@@ -414,7 +414,7 @@ def print_summary(raw_df: pd.DataFrame, cons_df: pd.DataFrame) -> None:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", nargs="?", default=".", help="Dossier contenant les 6 fichiers xlsx")
+    parser.add_argument("folder", nargs="?", default="../.", help="Dossier contenant les 6 fichiers xlsx")
     parser.add_argument("--out", default="rapport_analyse_combinee.xlsx", help="Nom du fichier de sortie")
     args = parser.parse_args()
 

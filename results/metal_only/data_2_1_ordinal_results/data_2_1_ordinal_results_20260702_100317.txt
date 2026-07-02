@@ -1,0 +1,107 @@
+Types présents dans le dataset :
+        Type Type_ordinal
+(D, D, D, D)            0
+(I, I, D, D)            2
+(I, I, I, D)            3
+(I, I, I, I)            4
+
+[INFO] Dataset : data_2_1  |  23 samples  |  62 features
+[INFO] Valeurs ordinales de Type : [np.int64(0), np.int64(2), np.int64(3), np.int64(4)]
+
+=================================================================
+STEP 1 — PRESCREENING (MI + ANOVA + Lasso)
+=================================================================
+
+Top 30 features — MI + ANOVA combined score:
+  #01  score=1.1530  Rct_avg_24_to_48
+  #02  score=1.0003  Rc_avg_0_to_48
+  #03  score=0.9974  Tau_avg_0_to_48
+  #04  score=0.9562  Rc_avg_24_to_48
+  #05  score=0.9412  R_0.1_EIS_avg_24_to_48
+  #06  score=0.9037  Rc_std_24_to_48
+  #07  score=0.8964  Rc_avg_0_to_24
+  #08  score=0.8345  R_0.1_EIS_std_24_to_48
+  #09  score=0.7755  Tau_std_0_to_48
+  #10  score=0.7713  Tau_avg_24_to_48
+  #11  score=0.7594  Rc_delta_intra_24_to_48
+  #12  score=0.7476  Tau_avg_0_to_24
+  #13  score=0.7095  Tau_delta_intra_24_to_48
+  #14  score=0.6959  Tau_std_24_to_48
+  #15  score=0.6230  Rc_delta_inter_0_to_24_to_24_to_48
+  #16  score=0.5773  Tau_delta_inter_0_to_24_to_24_to_48
+  #17  score=0.5227  Rc_std_0_to_48
+  #18  score=0.4898  CPE_ct_T_std_0_to_48
+  #19  score=0.4520  Rc_delta_intra_0_to_48
+  #20  score=0.3711  Rct_std_24_to_48
+  #21  score=0.2961  Rct_std_0_to_48
+  #22  score=0.2864  Tau_delta_intra_0_to_48
+  #23  score=0.2525  CPE_ct_P_std_0_to_24
+  #24  score=0.2493  CPE_ct_P_std_0_to_48
+  #25  score=0.2463  Rct_avg_0_to_48
+  #26  score=0.2233  Rct_avg_0_to_24
+  #27  score=0.1995  CPE_ct_P_avg_24_to_48
+  #28  score=0.1970  NaCl_avg_24_to_48
+  #29  score=0.1886  CPEc_P_avg_0_to_24
+  #30  score=0.1832  Rc_std_0_to_24
+
+Lasso prescreening...
+  → 27 non-zero Lasso features: ['NaCl_avg_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_24_to_48', 'CPEc_T_avg_0_to_48', 'CPEc_T_std_0_to_48', 'CPEc_P_std_0_to_48', 'CPE_ct_T_avg_0_to_48', 'CPE_ct_T_std_0_to_48', 'CPE_ct_P_avg_0_to_48', 'R_0.1_EIS_avg_0_to_48']
+
+Pool final — 49 features (MI+ANOVA ∪ Lasso):
+  #01  [MI+ANOVA]  Rct_avg_24_to_48
+  #02  [MI+ANOVA]  Rc_avg_0_to_48
+  #03  [MI+ANOVA]  Tau_avg_0_to_48
+  #04  [MI+ANOVA + Lasso]  Rc_avg_24_to_48
+  #05  [MI+ANOVA]  R_0.1_EIS_avg_24_to_48
+  #06  [MI+ANOVA]  Rc_std_24_to_48
+  #07  [MI+ANOVA]  Rc_avg_0_to_24
+  #08  [MI+ANOVA + Lasso]  R_0.1_EIS_std_24_to_48
+  #09  [MI+ANOVA]  Tau_std_0_to_48
+  #10  [MI+ANOVA]  Tau_avg_24_to_48
+  #11  [MI+ANOVA]  Rc_delta_intra_24_to_48
+  #12  [MI+ANOVA + Lasso]  Tau_avg_0_to_24
+  #13  [MI+ANOVA]  Tau_delta_intra_24_to_48
+  #14  [MI+ANOVA + Lasso]  Tau_std_24_to_48
+  #15  [MI+ANOVA]  Rc_delta_inter_0_to_24_to_24_to_48
+  #16  [MI+ANOVA]  Tau_delta_inter_0_to_24_to_24_to_48
+  #17  [MI+ANOVA]  Rc_std_0_to_48
+  #18  [MI+ANOVA + Lasso]  CPE_ct_T_std_0_to_48
+  #19  [MI+ANOVA]  Rc_delta_intra_0_to_48
+  #20  [MI+ANOVA + Lasso]  Rct_std_24_to_48
+  #21  [MI+ANOVA]  Rct_std_0_to_48
+  #22  [MI+ANOVA]  Tau_delta_intra_0_to_48
+  #23  [MI+ANOVA]  CPE_ct_P_std_0_to_24
+  #24  [MI+ANOVA]  CPE_ct_P_std_0_to_48
+  #25  [MI+ANOVA]  Rct_avg_0_to_48
+  #26  [MI+ANOVA]  Rct_avg_0_to_24
+  #27  [MI+ANOVA]  CPE_ct_P_avg_24_to_48
+  #28  [MI+ANOVA + Lasso]  NaCl_avg_24_to_48
+  #29  [MI+ANOVA + Lasso]  CPEc_P_avg_0_to_24
+  #30  [MI+ANOVA]  Rc_std_0_to_24
+  #31  [Lasso]  NaCl_avg_0_to_24
+  #32  [Lasso]  CPEc_P_std_0_to_24
+  #33  [Lasso]  CPE_ct_T_avg_0_to_24
+  #34  [Lasso]  CPE_ct_T_std_0_to_24
+  #35  [Lasso]  CPE_ct_P_avg_0_to_24
+  #36  [Lasso]  R_0.1_EIS_std_0_to_24
+  #37  [Lasso]  Rs_avg_24_to_48
+  #38  [Lasso]  Rs_std_24_to_48
+  #39  [Lasso]  CPEc_T_avg_24_to_48
+  #40  [Lasso]  CPEc_T_std_24_to_48
+  #41  [Lasso]  CPEc_P_avg_24_to_48
+  #42  [Lasso]  CPEc_P_std_24_to_48
+  #43  [Lasso]  CPE_ct_P_std_24_to_48
+  #44  [Lasso]  CPEc_T_avg_0_to_48
+  #45  [Lasso]  CPEc_T_std_0_to_48
+  #46  [Lasso]  CPEc_P_std_0_to_48
+  #47  [Lasso]  CPE_ct_T_avg_0_to_48
+  #48  [Lasso]  CPE_ct_P_avg_0_to_48
+  #49  [Lasso]  R_0.1_EIS_avg_0_to_48
+
+=================================================================
+STEP 2 — Exhaustive N=2  —  1176 combinaisons
+=================================================================
+
+[Ridge Regression]
+  Début : 2026-07-02 10:03:17  |  1176 combinaisons à évaluer
+  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 1/1176 (0.1%)  elapsed=00:00:00  ETA=00:01:03  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 2/1176 (0.2%)  elapsed=00:00:00  ETA=00:01:02  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 3/1176 (0.3%)  elapsed=00:00:00  ETA=00:01:03  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 4/1176 (0.3%)  elapsed=00:00:00  ETA=00:01:01  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 5/1176 (0.4%)  elapsed=00:00:00  ETA=00:00:56  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 6/1176 (0.5%)  elapsed=00:00:00  ETA=00:00:52  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 7/1176 (0.6%)  elapsed=00:00:00  ETA=00:00:50  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 8/1176 (0.7%)  elapsed=00:00:00  ETA=00:00:49  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 9/1176 (0.8%)  elapsed=00:00:00  ETA=00:00:47  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 10/1176 (0.9%)  elapsed=00:00:00  ETA=00:00:47  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 11/1176 (0.9%)  elapsed=00:00:00  ETA=00:00:46  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 12/1176 (1.0%)  elapsed=00:00:00  ETA=00:00:45  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 13/1176 (1.1%)  elapsed=00:00:00  ETA=00:00:44  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 14/1176 (1.2%)  elapsed=00:00:00  ETA=00:00:44  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 15/1176 (1.3%)  elapsed=00:00:00  ETA=00:00:42  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 16/1176 (1.4%)  elapsed=00:00:00  ETA=00:00:42  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 17/1176 (1.4%)  elapsed=00:00:00  ETA=00:00:42  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 18/1176 (1.5%)  elapsed=00:00:00  ETA=00:00:42  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 19/1176 (1.6%)  elapsed=00:00:00  ETA=00:00:41  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 20/1176 (1.7%)  elapsed=00:00:00  ETA=00:00:41  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 21/1176 (1.8%)  elapsed=00:00:00  ETA=00:00:41  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 22/1176 (1.9%)  elapsed=00:00:00  ETA=00:00:41  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 23/1176 (2.0%)  elapsed=00:00:00  ETA=00:00:40  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 24/1176 (2.0%)  elapsed=00:00:00  ETA=00:00:40  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 25/1176 (2.1%)  elapsed=00:00:00  ETA=00:00:39  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 26/1176 (2.2%)  elapsed=00:00:00  ETA=00:00:40  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 27/1176 (2.3%)  elapsed=00:00:00  ETA=00:00:39  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 28/1176 (2.4%)  elapsed=00:00:00  ETA=00:00:39  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 29/1176 (2.5%)  elapsed=00:00:01  ETA=00:00:39  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 30/1176 (2.6%)  elapsed=00:00:01  ETA=00:00:39  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 31/1176 (2.6%)  elapsed=00:00:01  ETA=00:00:39  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 32/1176 (2.7%)  elapsed=00:00:01  ETA=00:00:39  Ridge Regres [░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 33/1176 (2.8%)  elapsed=00:00:01  ETA=00:00:39  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 34/1176 (2.9%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 35/1176 (3.0%)  elapsed=00:00:01  ETA=00:00:39  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 36/1176 (3.1%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 37/1176 (3.1%)  elapsed=00:00:01  ETA=00:00:39  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 38/1176 (3.2%)  elapsed=00:00:01  ETA=00:00:39  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 39/1176 (3.3%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 40/1176 (3.4%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 41/1176 (3.5%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 42/1176 (3.6%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 43/1176 (3.7%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 44/1176 (3.7%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 45/1176 (3.8%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 46/1176 (3.9%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 47/1176 (4.0%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 48/1176 (4.1%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 49/1176 (4.2%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 50/1176 (4.3%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 51/1176 (4.3%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 52/1176 (4.4%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 53/1176 (4.5%)  elapsed=00:00:01  ETA=00:00:37  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 54/1176 (4.6%)  elapsed=00:00:01  ETA=00:00:37  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 55/1176 (4.7%)  elapsed=00:00:01  ETA=00:00:37  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 56/1176 (4.8%)  elapsed=00:00:01  ETA=00:00:37  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 57/1176 (4.8%)  elapsed=00:00:01  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 58/1176 (4.9%)  elapsed=00:00:01  ETA=00:00:37  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 59/1176 (5.0%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 60/1176 (5.1%)  elapsed=00:00:02  ETA=00:00:38  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 61/1176 (5.2%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 62/1176 (5.3%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 63/1176 (5.4%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 64/1176 (5.4%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 65/1176 (5.5%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 66/1176 (5.6%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [█░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 67/1176 (5.7%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 68/1176 (5.8%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 69/1176 (5.9%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 70/1176 (6.0%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 71/1176 (6.0%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 72/1176 (6.1%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 73/1176 (6.2%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 74/1176 (6.3%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 75/1176 (6.4%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 76/1176 (6.5%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 77/1176 (6.5%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 78/1176 (6.6%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 79/1176 (6.7%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 80/1176 (6.8%)  elapsed=00:00:02  ETA=00:00:37  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 81/1176 (6.9%)  elapsed=00:00:02  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 82/1176 (7.0%)  elapsed=00:00:02  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 83/1176 (7.1%)  elapsed=00:00:02  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 84/1176 (7.1%)  elapsed=00:00:02  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 85/1176 (7.2%)  elapsed=00:00:02  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 86/1176 (7.3%)  elapsed=00:00:02  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 87/1176 (7.4%)  elapsed=00:00:02  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 88/1176 (7.5%)  elapsed=00:00:02  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 89/1176 (7.6%)  elapsed=00:00:03  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 90/1176 (7.7%)  elapsed=00:00:03  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 91/1176 (7.7%)  elapsed=00:00:03  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 92/1176 (7.8%)  elapsed=00:00:03  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 93/1176 (7.9%)  elapsed=00:00:03  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 94/1176 (8.0%)  elapsed=00:00:03  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 95/1176 (8.1%)  elapsed=00:00:03  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 96/1176 (8.2%)  elapsed=00:00:03  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 97/1176 (8.2%)  elapsed=00:00:03  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 98/1176 (8.3%)  elapsed=00:00:03  ETA=00:00:36  Ridge Regres [██░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░] 99/1176 (8.4%)  elapsed=00:00:03  ETA=00:00:36

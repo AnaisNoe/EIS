@@ -1,0 +1,81 @@
+[INFO] Dataset : data_2_2  |  23 samples  |  62 features
+
+=================================================================
+STEP 1 — PRESCREENING (MI + ANOVA + Lasso)
+=================================================================
+
+Top 30 features — MI + ANOVA combined score:
+  #01  score=1.3074  Rc_avg_24_to_48
+  #02  score=1.2981  Rc_avg_0_to_48
+  #03  score=1.2759  R_0.1_EIS_avg_24_to_48
+  #04  score=1.2211  Rct_std_24_to_48
+  #05  score=1.1952  CPE_ct_P_avg_0_to_48
+  #06  score=1.1333  Rs_std_24_to_48
+  #07  score=1.0951  Rct_std_0_to_24
+  #08  score=1.0939  R_0.1_EIS_std_24_to_48
+  #09  score=1.0450  Rc_avg_0_to_24
+  #10  score=1.0118  NaCl_avg_24_to_48
+  #11  score=1.0062  Tau_avg_0_to_48
+  #12  score=0.9581  CPE_ct_T_avg_0_to_24
+  #13  score=0.9552  Rc_std_24_to_48
+  #14  score=0.8879  CPE_ct_P_std_0_to_48
+  #15  score=0.8592  Tau_avg_0_to_24
+  #16  score=0.8537  Tau_std_0_to_48
+  #17  score=0.8407  CPE_ct_P_avg_24_to_48
+  #18  score=0.8122  Tau_avg_24_to_48
+  #19  score=0.8073  CPE_ct_P_std_24_to_48
+  #20  score=0.8020  CPE_ct_P_avg_0_to_24
+  #21  score=0.8008  CPE_ct_P_std_0_to_24
+  #22  score=0.7647  CPE_ct_T_avg_0_to_48
+  #23  score=0.7576  Rs_avg_24_to_48
+  #24  score=0.7107  Tau_std_24_to_48
+  #25  score=0.7038  CPE_ct_T_avg_24_to_48
+  #26  score=0.6875  Rs_avg_0_to_24
+  #27  score=0.6804  Rc_std_0_to_48
+  #28  score=0.6569  NaCl_avg_0_to_24
+  #29  score=0.5601  Rct_std_0_to_48
+  #30  score=0.5473  CPE_ct_T_std_0_to_48
+
+Lasso prescreening...
+  → 21 non-zero Lasso features: ['NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'CPEc_P_avg_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'Rc_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_std_24_to_48', 'CPEc_T_avg_0_to_48', 'CPEc_T_std_0_to_48', 'Rc_avg_0_to_48', 'CPE_ct_P_avg_0_to_48']
+
+Pool final — 36 features (MI+ANOVA ∪ Lasso):
+  #01  [MI+ANOVA + Lasso]  Rc_avg_24_to_48
+  #02  [MI+ANOVA + Lasso]  Rc_avg_0_to_48
+  #03  [MI+ANOVA + Lasso]  R_0.1_EIS_avg_24_to_48
+  #04  [MI+ANOVA + Lasso]  Rct_std_24_to_48
+  #05  [MI+ANOVA + Lasso]  CPE_ct_P_avg_0_to_48
+  #06  [MI+ANOVA + Lasso]  Rs_std_24_to_48
+  #07  [MI+ANOVA]  Rct_std_0_to_24
+  #08  [MI+ANOVA + Lasso]  R_0.1_EIS_std_24_to_48
+  #09  [MI+ANOVA]  Rc_avg_0_to_24
+  #10  [MI+ANOVA + Lasso]  NaCl_avg_24_to_48
+  #11  [MI+ANOVA]  Tau_avg_0_to_48
+  #12  [MI+ANOVA]  CPE_ct_T_avg_0_to_24
+  #13  [MI+ANOVA]  Rc_std_24_to_48
+  #14  [MI+ANOVA]  CPE_ct_P_std_0_to_48
+  #15  [MI+ANOVA]  Tau_avg_0_to_24
+  #16  [MI+ANOVA]  Tau_std_0_to_48
+  #17  [MI+ANOVA]  CPE_ct_P_avg_24_to_48
+  #18  [MI+ANOVA]  Tau_avg_24_to_48
+  #19  [MI+ANOVA + Lasso]  CPE_ct_P_std_24_to_48
+  #20  [MI+ANOVA + Lasso]  CPE_ct_P_avg_0_to_24
+  #21  [MI+ANOVA + Lasso]  CPE_ct_P_std_0_to_24
+  #22  [MI+ANOVA]  CPE_ct_T_avg_0_to_48
+  #23  [MI+ANOVA + Lasso]  Rs_avg_24_to_48
+  #24  [MI+ANOVA + Lasso]  Tau_std_24_to_48
+  #25  [MI+ANOVA]  CPE_ct_T_avg_24_to_48
+  #26  [MI+ANOVA + Lasso]  Rs_avg_0_to_24
+  #27  [MI+ANOVA]  Rc_std_0_to_48
+  #28  [MI+ANOVA + Lasso]  NaCl_avg_0_to_24
+  #29  [MI+ANOVA]  Rct_std_0_to_48
+  #30  [MI+ANOVA]  CPE_ct_T_std_0_to_48
+  #31  [Lasso]  CPEc_P_avg_0_to_24
+  #32  [Lasso]  R_0.1_EIS_std_0_to_24
+  #33  [Lasso]  CPEc_T_avg_24_to_48
+  #34  [Lasso]  CPEc_T_std_24_to_48
+  #35  [Lasso]  CPEc_T_avg_0_to_48
+  #36  [Lasso]  CPEc_T_std_0_to_48
+
+[INFO] STOP_BEFORE_SEARCH=True — data prep + prescreening done. Stopping before STEP 2 (exhaustive/beam search).
+[INFO] Set STOP_BEFORE_SEARCH = False and re-run this cell to launch the full search.

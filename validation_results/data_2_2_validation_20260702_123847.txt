@@ -1,0 +1,19 @@
+[INFO] Reading best accuracy from: results\metal_only\excel\data_2_2_results_20260701_135429.xlsx
+[INFO] Best real accuracy (reference, from saved report) : 100.00%
+[INFO] Cœurs CPU disponibles : 12  |  N_JOBS configuré : -2
+
+--- PERMUTATION TEST (data_2_2) ---
+  [Calibration] chronométrage d'1 permutation pour estimer le temps total...
+  [Calibration] 1 permutation = 236.5s  |  n_jobs effectif = 11 (sur 12 cœurs dispo)  |  ETA estimée pour 100 permutations ≈ 00:35:49
+  Début : 2026-07-02 12:42:46  |  100 permutations à évaluer  |  n_jobs=-2
+  Fin   : 2026-07-02 14:30:18  |  Durée totale réelle : 01:47:32
+
+Real accuracy (from saved report)               : 100.00%
+Null accuracy — mean ± std                       : 85.39% ± 5.69%
+Null accuracy — max over 100 permutations    : 100.00%
+p-value                                          : 0.0198
+
+--- NESTED CROSS-VALIDATION (data_2_2) ---
+  [Calibration] chronométrage d'1 fold pour estimer le temps total...
+  [Calibration] 1 fold = 282.9s  |  n_jobs effectif = 11  |  ETA estimée pour 23 folds ≈ 00:09:51
+  Début : 2026-07-02 14:35:01  |  23 folds (LOOCV) à évaluer  |  n_jobs=-2
