@@ -1,0 +1,60 @@
+Sub FormaterFeuilleFeatures()
+    Dim wsSource As Worksheet, wsDest As Worksheet
+    Set wsSource = ActiveSheet
+    Dim lastRow As Long
+    lastRow = wsSource.Cells(wsSource.Rows.Count, "A").End(xlUp).Row
+    ' Création de la nouvelle feuille
+    Dim newSheetName As String
+    newSheetName = "Features_" & Format(Now, "hhmmss")
+    Set wsDest = ThisWorkbook.Sheets.Add(After:=wsSource)
+    wsDest.Name = newSheetName
+    ' En-têtes
+    wsDest.Range("A1").Value = "Récurrence"
+    wsDest.Range("B1").Value = "Feature"
+    Dim i As Long, destRow As Long
+    destRow = 2
+    Dim raw As String, spacePos As Long
+    Dim recurrencePart As String, featurePart As String
+    Dim numPart As String, slashPos As Long
+    Dim numValue As Double
+    For i = 1 To lastRow
+        raw = Trim(wsSource.Cells(i, "A").Value)
+        If raw <> "" Then
+            spacePos = InStr(raw, " ")
+            If spacePos > 0 Then
+                recurrencePart = Left(raw, spacePos - 1)
+                featurePart = Trim(Mid(raw, spacePos + 1))
+            Else
+                recurrencePart = raw
+                featurePart = ""
+            End If
+            wsDest.Cells(destRow, "A").Value = recurrencePart
+            wsDest.Cells(destRow, "B").Value = featurePart
+            ' Extraction du nombre avant le "/"
+            slashPos = InStr(recurrencePart, "/")
+            If slashPos > 0 Then
+                numPart = Left(recurrencePart, slashPos - 1)
+            Else
+                numPart = recurrencePart
+            End If
+            If IsNumeric(numPart) Then
+                numValue = CDbl(numPart)
+                If numValue > 50 Then
+                    With wsDest.Range(wsDest.Cells(destRow, "A"), wsDest.Cells(destRow, "B"))
+                        .Interior.Color = RGB(75, 172, 198)   ' bleu foncé
+                        .Font.Color = RGB(255, 255, 255)
+                    End With
+                End If
+            End If
+            destRow = destRow + 1
+        End If
+    Next i
+    ' Mise en forme de l'en-tête
+    With wsDest.Range("A1:B1")
+        .Interior.Color = RGB(218, 238, 243)   ' bleu clair
+        .Font.Bold = True
+    End With
+    wsDest.Columns("A:B").AutoFit
+    MsgBox "Terminé ! Feuille créée : " & newSheetName
+End Sub
+
