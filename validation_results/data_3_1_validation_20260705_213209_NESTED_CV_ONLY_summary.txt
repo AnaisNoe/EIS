@@ -1,0 +1,4 @@
+NESTED CROSS-VALIDATION — data_3_1
+Timestamp                        : 2026-07-05 22:37:15
+N folds (LOOCV)                  : 23
+Nested CV accuracy (unbiased)     : 69.57%

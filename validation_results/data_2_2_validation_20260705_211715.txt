@@ -1,0 +1,6 @@
+[INFO] Reading best accuracy from: results\metal_only\excel\data_2_2_results_20260701_135429.xlsx
+[INFO] Best real accuracy (reference, from saved report) : 100.00%
+[INFO] Cœurs CPU disponibles : 12  |  N_JOBS configuré : -2
+
+--- PERMUTATION TEST (data_2_2) ---
+  [Calibration] chronométrage d'1 permutation pour estimer le temps total...

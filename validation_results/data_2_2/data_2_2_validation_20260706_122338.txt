@@ -1,0 +1,96 @@
+[INFO] Dataset tag        : data_2_2
+[INFO] Input CSV          : ./data/EIS_metal_concatenated_data.csv
+[INFO] Results search dir : ./results/metal_only/excel
+[INFO] Output dir         : ./validation_results/data_2_2
+[INFO] Checkpoint dir     : ./validation_results/checkpoints
+[INFO] Log file           : validation_results\data_2_2\data_2_2_validation_20260706_122338.txt
+
+======================================================================
+STEP A — Loading raw dataset
+======================================================================
+[INFO] Raw shape: (23, 441)
+[INFO] Standardizing decimal separators across the entire dataset...
+[INFO] Sanitization complete.
+
+======================================================================
+STEP B — Feature engineering (data_2_2)
+======================================================================
+[INFO] Feature engineering complete. Shape: (23, 64)
+
+======================================================================
+STEP C — Building feature matrix and target
+======================================================================
+[INFO] Dataset : data_2_2  |  23 samples  |  62 features
+
+======================================================================
+STEP D — Running validation for data_2_2
+======================================================================
+[INFO] CPU cores available: 12  |  N_JOBS configured: -2
+[INFO] Reading best accuracy from: results\metal_only\excel\data_2_2_results_20260701_135429.xlsx
+[INFO] Best real accuracy (reference, from saved report): 100.00%
+
+--- PERMUTATION TEST (data_2_2) ---
+  n_jobs effectif = 11 (sur 12 coeurs dispo)
+  0 permutations deja calculees, 100 restantes.
+  Debut : 2026-07-06 12:23:40  |  batch_size=10  |  n_jobs=-2
+  [Checkpoint] 10/100 permutations sauvegardees (batch de 10 en 649.0s)  |  ETA restante ~ 01:37:21
+  [Checkpoint] 20/100 permutations sauvegardees (batch de 10 en 512.3s)  |  ETA restante ~ 01:17:25
+  [Checkpoint] 30/100 permutations sauvegardees (batch de 10 en 478.3s)  |  ETA restante ~ 01:03:45
+  [Checkpoint] 40/100 permutations sauvegardees (batch de 10 en 571.5s)  |  ETA restante ~ 00:55:16
+  [Checkpoint] 50/100 permutations sauvegardees (batch de 10 en 835.7s)  |  ETA restante ~ 00:50:46
+  [Checkpoint] 60/100 permutations sauvegardees (batch de 10 en 702.0s)  |  ETA restante ~ 00:41:39
+  [Checkpoint] 70/100 permutations sauvegardees (batch de 10 en 744.2s)  |  ETA restante ~ 00:32:05
+  [Checkpoint] 80/100 permutations sauvegardees (batch de 10 en 558.8s)  |  ETA restante ~ 00:21:02
+  [Checkpoint] 90/100 permutations sauvegardees (batch de 10 en 776.0s)  |  ETA restante ~ 00:10:47
+  [Checkpoint] 100/100 permutations sauvegardees (batch de 10 en 591.5s)  |  ETA restante ~ 00:00:00
+  Fin   : 2026-07-06 14:10:39  |  Duree totale (cette execution) : 01:46:59
+
+Real accuracy (from saved report)               : 100.00%
+Null accuracy - mean +/- std                     : 85.35% +/- 5.62%
+Null accuracy - max over 100 permutations    : 100.00%
+p-value                                          : 0.0198
+
+--- NESTED CROSS-VALIDATION (data_2_2) ---
+  n_jobs effectif = 11  |  0 folds deja calcules, 23 restants.
+  Debut : 2026-07-06 14:10:39  |  23 folds (LOOCV) au total
+  [Checkpoint] 10/23 folds sauvegardes (batch de 10 en 989.8s)
+    Fold 01/23  sample=001_2021-11-08  y_true=D  y_pred=D  [OK]  model=Linear SVM  inner_acc=95.5%
+    Fold 02/23  sample=002_2021-11-23  y_true=D  y_pred=D  [OK]  model=Linear SVM  inner_acc=90.9%
+    Fold 03/23  sample=003_2021-12-16  y_true=D  y_pred=I  [FAIL]  model=Linear SVM  inner_acc=100.0%
+    Fold 04/23  sample=004_2022-04-04  y_true=D  y_pred=I  [FAIL]  model=Linear SVM  inner_acc=100.0%
+    Fold 05/23  sample=005_2022-06-06  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=100.0%
+    Fold 06/23  sample=006_2022-06-20  y_true=I  y_pred=D  [FAIL]  model=Linear SVM  inner_acc=100.0%
+    Fold 07/23  sample=007_2022-07-11  y_true=I  y_pred=D  [FAIL]  model=Linear SVM  inner_acc=100.0%
+    Fold 08/23  sample=008_2022-07-25  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+    Fold 09/23  sample=009_2022-07-25-2  y_true=I  y_pred=I  [OK]  model=Logistic Regression (L2)  inner_acc=90.9%
+    Fold 10/23  sample=010_2022-09-20  y_true=I  y_pred=D  [FAIL]  model=Linear SVM  inner_acc=90.9%
+  [Checkpoint] 20/23 folds sauvegardes (batch de 10 en 756.5s)
+    Fold 11/23  sample=011_2022-10-10  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+    Fold 12/23  sample=012_2022-10-10-2  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+    Fold 13/23  sample=013_2022-10-10-3  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+    Fold 14/23  sample=014_2022-10-10-4  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+    Fold 15/23  sample=015_2023-10-09  y_true=D  y_pred=I  [FAIL]  model=Ridge Classifier  inner_acc=95.5%
+    Fold 16/23  sample=016_2023-10-23  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+    Fold 17/23  sample=017_2023-10-30  y_true=D  y_pred=D  [OK]  model=Linear SVM  inner_acc=95.5%
+    Fold 18/23  sample=018_2024-01-08  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=100.0%
+    Fold 19/23  sample=019_2024-01-08  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+    Fold 20/23  sample=020_2024-01-29  y_true=I  y_pred=D  [FAIL]  model=Linear SVM  inner_acc=95.5%
+  [Checkpoint] 23/23 folds sauvegardes (batch de 3 en 336.1s)
+    Fold 21/23  sample=021_2524-02-12  y_true=D  y_pred=D  [OK]  model=Linear SVM  inner_acc=90.9%
+    Fold 22/23  sample=022_2024-02-05  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=95.5%
+    Fold 23/23  sample=023_2023-11-06  y_true=I  y_pred=I  [OK]  model=Linear SVM  inner_acc=100.0%
+  Fin   : 2026-07-06 14:45:22  |  Duree totale (cette execution) : 00:34:42
+
+=== Nested CV accuracy (unbiased estimate): 69.57% ===
+
+============================================================
+SUMMARY - data_2_2
+============================================================
+Real accuracy (from saved report)                 : 100.00%
+Null accuracy mean (label shuffling)               : 85.35%  (p=0.0198)
+Nested CV accuracy (unbiased estimate)             : 69.57%
+Gap real vs nested CV (estimated selection bias)   : 30.43 points
+[INFO] Permutation null distribution CSV : validation_results\data_2_2\data_2_2_validation_20260706_122338_permutation_null.csv
+[INFO] Nested CV folds CSV                : validation_results\data_2_2\data_2_2_validation_20260706_122338_nested_folds.csv
+[INFO] Excel report saved: validation_results\data_2_2\data_2_2_validation_20260706_122338.xlsx
+[INFO] Full text log saved to: validation_results\data_2_2\data_2_2_validation_20260706_122338.txt

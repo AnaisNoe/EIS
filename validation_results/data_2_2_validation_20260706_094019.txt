@@ -1,0 +1,35 @@
+[INFO] Dataset tag        : data_2_2
+[INFO] Input CSV          : ./data/EIS_metal_concatenated_data.csv
+[INFO] Results search dir : ./results/metal_only/excel
+[INFO] Output dir         : ./validation_results
+[INFO] Checkpoint dir     : ./validation_results/checkpoints
+[INFO] Log file           : validation_results\data_2_2_validation_20260706_094019.txt
+
+======================================================================
+STEP A — Loading raw dataset
+======================================================================
+[INFO] Raw shape: (23, 441)
+[INFO] Standardizing decimal separators across the entire dataset...
+[INFO] Sanitization complete.
+
+======================================================================
+STEP B — Feature engineering (data_2_2)
+======================================================================
+[INFO] Feature engineering complete. Shape: (23, 64)
+
+======================================================================
+STEP C — Building feature matrix and target
+======================================================================
+[INFO] Dataset : data_2_2  |  23 samples  |  62 features
+
+======================================================================
+STEP D — Running validation for data_2_2
+======================================================================
+[INFO] CPU cores available: 12  |  N_JOBS configured: -2
+[INFO] Reading best accuracy from: results\metal_only\excel\data_2_2_results_20260701_135429.xlsx
+[INFO] Best real accuracy (reference, from saved report): 100.00%
+
+--- PERMUTATION TEST (data_2_2) ---
+  n_jobs effectif = 11 (sur 12 coeurs dispo)
+  0 permutations deja calculees, 100 restantes.
+  Debut : 2026-07-06 09:40:21  |  batch_size=10  |  n_jobs=-2

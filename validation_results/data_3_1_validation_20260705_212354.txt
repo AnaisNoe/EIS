@@ -1,0 +1,5 @@
+[INFO] Best real accuracy (reference, from saved report) : 91.30%
+[INFO] Cœurs CPU disponibles : 12  |  N_JOBS configuré : -2  |  RUN_PERMUTATIONS : True
+
+--- PERMUTATION TEST (data_3_1) ---
+  [Calibration] chronométrage d'1 permutation pour estimer le temps total...

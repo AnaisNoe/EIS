@@ -1,0 +1,741 @@
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 64)
+[INFO] Final columns: ['Sample_nb', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'CPEc_T_avg_0_to_48', 'CPEc_T_std_0_to_48', 'CPEc_P_avg_0_to_48', 'CPEc_P_std_0_to_48', 'Rc_avg_0_to_48', 'Rc_std_0_to_48', 'CPE_ct_T_avg_0_to_48', 'CPE_ct_T_std_0_to_48', 'CPE_ct_P_avg_0_to_48', 'CPE_ct_P_std_0_to_48', 'Rct_avg_0_to_48', 'Rct_std_0_to_48', 'R_0.1_EIS_avg_0_to_48', 'R_0.1_EIS_std_0_to_48', 'Tau_avg_0_to_48', 'Tau_std_0_to_48', 'Rc_delta_intra_0_to_48', 'Tau_delta_intra_0_to_48', 'target_Type_t48']
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 64)
+[INFO] Final columns: ['Sample_nb', 'Type', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'CPEc_T_avg_0_to_48', 'CPEc_T_std_0_to_48', 'CPEc_P_avg_0_to_48', 'CPEc_P_std_0_to_48', 'Rc_avg_0_to_48', 'Rc_std_0_to_48', 'CPE_ct_T_avg_0_to_48', 'CPE_ct_T_std_0_to_48', 'CPE_ct_P_avg_0_to_48', 'CPE_ct_P_std_0_to_48', 'Rct_avg_0_to_48', 'Rct_std_0_to_48', 'R_0.1_EIS_avg_0_to_48', 'R_0.1_EIS_std_0_to_48', 'Tau_avg_0_to_48', 'Tau_std_0_to_48', 'Rc_delta_intra_0_to_48', 'Tau_delta_intra_0_to_48']
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 64)
+[INFO] Final columns: ['Sample_nb', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'CPEc_T_avg_0_to_48', 'CPEc_T_std_0_to_48', 'CPEc_P_avg_0_to_48', 'CPEc_P_std_0_to_48', 'Rc_avg_0_to_48', 'Rc_std_0_to_48', 'CPE_ct_T_avg_0_to_48', 'CPE_ct_T_std_0_to_48', 'CPE_ct_P_avg_0_to_48', 'CPE_ct_P_std_0_to_48', 'Rct_avg_0_to_48', 'Rct_std_0_to_48', 'R_0.1_EIS_avg_0_to_48', 'R_0.1_EIS_std_0_to_48', 'Tau_avg_0_to_48', 'Tau_std_0_to_48', 'Rc_delta_intra_0_to_48', 'Tau_delta_intra_0_to_48', 'target_Type_t96']
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 34)
+[INFO] Final columns: ['Sample_nb', 'Type', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48']
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 34)
+[INFO] Variables : ['Sample_nb', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'target_Type_t96']
+(23, 441)
+[INFO] Standardizing decimal separators across the entire dataset...
+[INFO] Sanitization complete. All numeric features are now US-compliant float64.
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 95)
+[INFO] Final columns: ['Sample_nb', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'Type_avg_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Type_avg_24_to_48', 'NaCl_avg_48_to_72', 'Rs_avg_48_to_72', 'Rs_std_48_to_72', 'CPEc_T_avg_48_to_72', 'CPEc_T_std_48_to_72', 'CPEc_P_avg_48_to_72', 'CPEc_P_std_48_to_72', 'Rc_avg_48_to_72', 'Rc_std_48_to_72', 'CPE_ct_T_avg_48_to_72', 'CPE_ct_T_std_48_to_72', 'CPE_ct_P_avg_48_to_72', 'CPE_ct_P_std_48_to_72', 'Rct_avg_48_to_72', 'Rct_std_48_to_72', 'R_0.1_EIS_avg_48_to_72', 'R_0.1_EIS_std_48_to_72', 'Type_avg_48_to_72', 'NaCl_avg_72_to_96', 'Rs_avg_72_to_96', 'Rs_std_72_to_96', 'CPEc_T_avg_72_to_96', 'CPEc_T_std_72_to_96', 'CPEc_P_avg_72_to_96', 'CPEc_P_std_72_to_96', 'Rc_avg_72_to_96', 'Rc_std_72_to_96', 'CPE_ct_T_avg_72_to_96', 'CPE_ct_T_std_72_to_96', 'CPE_ct_P_avg_72_to_96', 'CPE_ct_P_std_72_to_96', 'Rct_avg_72_to_96', 'Rct_std_72_to_96', 'R_0.1_EIS_avg_72_to_96', 'R_0.1_EIS_std_72_to_96', 'Type_avg_72_to_96', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Tau_avg_48_to_72', 'Tau_std_48_to_72', 'Tau_avg_72_to_96', 'Tau_std_72_to_96', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Rc_delta_inter_24_to_48_to_48_to_72', 'Rc_delta_intra_48_to_72', 'Rc_delta_inter_48_to_72_to_72_to_96', 'Rc_delta_intra_72_to_96', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'Tau_delta_inter_24_to_48_to_48_to_72', 'Tau_delta_intra_48_to_72', 'Tau_delta_inter_48_to_72_to_72_to_96', 'Tau_delta_intra_72_to_96']
+Final columns: ['Sample_nb', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'Type_avg_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Type_avg_24_to_48', 'NaCl_avg_48_to_72', 'Rs_avg_48_to_72', 'Rs_std_48_to_72', 'CPEc_T_avg_48_to_72', 'CPEc_T_std_48_to_72', 'CPEc_P_avg_48_to_72', 'CPEc_P_std_48_to_72', 'Rc_avg_48_to_72', 'Rc_std_48_to_72', 'CPE_ct_T_avg_48_to_72', 'CPE_ct_T_std_48_to_72', 'CPE_ct_P_avg_48_to_72', 'CPE_ct_P_std_48_to_72', 'Rct_avg_48_to_72', 'Rct_std_48_to_72', 'R_0.1_EIS_avg_48_to_72', 'R_0.1_EIS_std_48_to_72', 'Type_avg_48_to_72', 'NaCl_avg_72_to_96', 'Rs_avg_72_to_96', 'Rs_std_72_to_96', 'CPEc_T_avg_72_to_96', 'CPEc_T_std_72_to_96', 'CPEc_P_avg_72_to_96', 'CPEc_P_std_72_to_96', 'Rc_avg_72_to_96', 'Rc_std_72_to_96', 'CPE_ct_T_avg_72_to_96', 'CPE_ct_T_std_72_to_96', 'CPE_ct_P_avg_72_to_96', 'CPE_ct_P_std_72_to_96', 'Rct_avg_72_to_96', 'Rct_std_72_to_96', 'R_0.1_EIS_avg_72_to_96', 'R_0.1_EIS_std_72_to_96', 'Type_avg_72_to_96', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Tau_avg_48_to_72', 'Tau_std_48_to_72', 'Tau_avg_72_to_96', 'Tau_std_72_to_96', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Rc_delta_inter_24_to_48_to_48_to_72', 'Rc_delta_intra_48_to_72', 'Rc_delta_inter_48_to_72_to_72_to_96', 'Rc_delta_intra_72_to_96', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'Tau_delta_inter_24_to_48_to_48_to_72', 'Tau_delta_intra_48_to_72', 'Tau_delta_inter_48_to_72_to_72_to_96', 'Tau_delta_intra_72_to_96']
+(23, 95)
+<class 'pandas.DataFrame'>
+RangeIndex: 23 entries, 0 to 22
+Data columns (total 95 columns):
+ #   Column                                Non-Null Count  Dtype   
+---  ------                                --------------  -----   
+ 0   Sample_nb                             23 non-null     str     
+ 1   NaCl_avg_0_to_24                      23 non-null     float64 
+ 2   Rs_avg_0_to_24                        23 non-null     float64 
+ 3   Rs_std_0_to_24                        23 non-null     float64 
+ 4   CPEc_T_avg_0_to_24                    23 non-null     float64 
+ 5   CPEc_T_std_0_to_24                    23 non-null     float64 
+ 6   CPEc_P_avg_0_to_24                    23 non-null     float64 
+ 7   CPEc_P_std_0_to_24                    23 non-null     float64 
+ 8   Rc_avg_0_to_24                        23 non-null     float64 
+ 9   Rc_std_0_to_24                        23 non-null     float64 
+ 10  CPE_ct_T_avg_0_to_24                  23 non-null     float64 
+ 11  CPE_ct_T_std_0_to_24                  23 non-null     float64 
+ 12  CPE_ct_P_avg_0_to_24                  23 non-null     float64 
+ 13  CPE_ct_P_std_0_to_24                  23 non-null     float64 
+ 14  Rct_avg_0_to_24                       23 non-null     float64 
+ 15  Rct_std_0_to_24                       23 non-null     float64 
+ 16  R_0.1_EIS_avg_0_to_24                 23 non-null     float64 
+ 17  R_0.1_EIS_std_0_to_24                 23 non-null     float64 
+ 18  Type_avg_0_to_24                      23 non-null     category
+ 19  NaCl_avg_24_to_48                     23 non-null     float64 
+ 20  Rs_avg_24_to_48                       23 non-null     float64 
+ 21  Rs_std_24_to_48                       23 non-null     float64 
+ 22  CPEc_T_avg_24_to_48                   23 non-null     float64 
+ 23  CPEc_T_std_24_to_48                   23 non-null     float64 
+ 24  CPEc_P_avg_24_to_48                   23 non-null     float64 
+ 25  CPEc_P_std_24_to_48                   23 non-null     float64 
+ 26  Rc_avg_24_to_48                       23 non-null     float64 
+ 27  Rc_std_24_to_48                       23 non-null     float64 
+ 28  CPE_ct_T_avg_24_to_48                 23 non-null     float64 
+ 29  CPE_ct_T_std_24_to_48                 23 non-null     float64 
+ 30  CPE_ct_P_avg_24_to_48                 23 non-null     float64 
+ 31  CPE_ct_P_std_24_to_48                 23 non-null     float64 
+ 32  Rct_avg_24_to_48                      23 non-null     float64 
+ 33  Rct_std_24_to_48                      23 non-null     float64 
+ 34  R_0.1_EIS_avg_24_to_48                23 non-null     float64 
+ 35  R_0.1_EIS_std_24_to_48                23 non-null     float64 
+ 36  Type_avg_24_to_48                     23 non-null     category
+ 37  NaCl_avg_48_to_72                     23 non-null     float64 
+ 38  Rs_avg_48_to_72                       23 non-null     float64 
+ 39  Rs_std_48_to_72                       23 non-null     float64 
+ 40  CPEc_T_avg_48_to_72                   23 non-null     float64 
+ 41  CPEc_T_std_48_to_72                   23 non-null     float64 
+ 42  CPEc_P_avg_48_to_72                   23 non-null     float64 
+ 43  CPEc_P_std_48_to_72                   23 non-null     float64 
+ 44  Rc_avg_48_to_72                       23 non-null     float64 
+ 45  Rc_std_48_to_72                       23 non-null     float64 
+ 46  CPE_ct_T_avg_48_to_72                 23 non-null     float64 
+ 47  CPE_ct_T_std_48_to_72                 23 non-null     float64 
+ 48  CPE_ct_P_avg_48_to_72                 23 non-null     float64 
+ 49  CPE_ct_P_std_48_to_72                 23 non-null     float64 
+ 50  Rct_avg_48_to_72                      23 non-null     float64 
+ 51  Rct_std_48_to_72                      23 non-null     float64 
+ 52  R_0.1_EIS_avg_48_to_72                23 non-null     float64 
+ 53  R_0.1_EIS_std_48_to_72                23 non-null     float64 
+ 54  Type_avg_48_to_72                     23 non-null     category
+ 55  NaCl_avg_72_to_96                     23 non-null     float64 
+ 56  Rs_avg_72_to_96                       23 non-null     float64 
+ 57  Rs_std_72_to_96                       23 non-null     float64 
+ 58  CPEc_T_avg_72_to_96                   23 non-null     float64 
+ 59  CPEc_T_std_72_to_96                   23 non-null     float64 
+ 60  CPEc_P_avg_72_to_96                   23 non-null     float64 
+ 61  CPEc_P_std_72_to_96                   23 non-null     float64 
+ 62  Rc_avg_72_to_96                       23 non-null     float64 
+ 63  Rc_std_72_to_96                       23 non-null     float64 
+ 64  CPE_ct_T_avg_72_to_96                 23 non-null     float64 
+ 65  CPE_ct_T_std_72_to_96                 23 non-null     float64 
+ 66  CPE_ct_P_avg_72_to_96                 23 non-null     float64 
+ 67  CPE_ct_P_std_72_to_96                 23 non-null     float64 
+ 68  Rct_avg_72_to_96                      23 non-null     float64 
+ 69  Rct_std_72_to_96                      23 non-null     float64 
+ 70  R_0.1_EIS_avg_72_to_96                23 non-null     float64 
+ 71  R_0.1_EIS_std_72_to_96                23 non-null     float64 
+ 72  Type_avg_72_to_96                     23 non-null     category
+ 73  Tau_avg_0_to_24                       23 non-null     float64 
+ 74  Tau_std_0_to_24                       23 non-null     float64 
+ 75  Tau_avg_24_to_48                      23 non-null     float64 
+ 76  Tau_std_24_to_48                      23 non-null     float64 
+ 77  Tau_avg_48_to_72                      23 non-null     float64 
+ 78  Tau_std_48_to_72                      23 non-null     float64 
+ 79  Tau_avg_72_to_96                      23 non-null     float64 
+ 80  Tau_std_72_to_96                      23 non-null     float64 
+ 81  Rc_delta_intra_0_to_24                23 non-null     float64 
+ 82  Rc_delta_inter_0_to_24_to_24_to_48    23 non-null     float64 
+ 83  Rc_delta_intra_24_to_48               23 non-null     float64 
+ 84  Rc_delta_inter_24_to_48_to_48_to_72   23 non-null     float64 
+ 85  Rc_delta_intra_48_to_72               23 non-null     float64 
+ 86  Rc_delta_inter_48_to_72_to_72_to_96   23 non-null     float64 
+ 87  Rc_delta_intra_72_to_96               23 non-null     float64 
+ 88  Tau_delta_intra_0_to_24               23 non-null     float64 
+ 89  Tau_delta_inter_0_to_24_to_24_to_48   23 non-null     float64 
+ 90  Tau_delta_intra_24_to_48              23 non-null     float64 
+ 91  Tau_delta_inter_24_to_48_to_48_to_72  23 non-null     float64 
+ 92  Tau_delta_intra_48_to_72              23 non-null     float64 
+ 93  Tau_delta_inter_48_to_72_to_72_to_96  23 non-null     float64 
+ 94  Tau_delta_intra_72_to_96              23 non-null     float64 
+dtypes: category(4), float64(90), str(1)
+memory usage: 16.6 KB
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 92)
+[INFO] Final columns: ['Sample_nb', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'NaCl_avg_48_to_72', 'Rs_avg_48_to_72', 'Rs_std_48_to_72', 'CPEc_T_avg_48_to_72', 'CPEc_T_std_48_to_72', 'CPEc_P_avg_48_to_72', 'CPEc_P_std_48_to_72', 'Rc_avg_48_to_72', 'Rc_std_48_to_72', 'CPE_ct_T_avg_48_to_72', 'CPE_ct_T_std_48_to_72', 'CPE_ct_P_avg_48_to_72', 'CPE_ct_P_std_48_to_72', 'Rct_avg_48_to_72', 'Rct_std_48_to_72', 'R_0.1_EIS_avg_48_to_72', 'R_0.1_EIS_std_48_to_72', 'NaCl_avg_72_to_96', 'Rs_avg_72_to_96', 'Rs_std_72_to_96', 'CPEc_T_avg_72_to_96', 'CPEc_T_std_72_to_96', 'CPEc_P_avg_72_to_96', 'CPEc_P_std_72_to_96', 'Rc_avg_72_to_96', 'Rc_std_72_to_96', 'CPE_ct_T_avg_72_to_96', 'CPE_ct_T_std_72_to_96', 'CPE_ct_P_avg_72_to_96', 'CPE_ct_P_std_72_to_96', 'Rct_avg_72_to_96', 'Rct_std_72_to_96', 'R_0.1_EIS_avg_72_to_96', 'R_0.1_EIS_std_72_to_96', 'Type_avg_72_to_96', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Tau_avg_48_to_72', 'Tau_std_48_to_72', 'Tau_avg_72_to_96', 'Tau_std_72_to_96', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Rc_delta_inter_24_to_48_to_48_to_72', 'Rc_delta_intra_48_to_72', 'Rc_delta_inter_48_to_72_to_72_to_96', 'Rc_delta_intra_72_to_96', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'Tau_delta_inter_24_to_48_to_48_to_72', 'Tau_delta_intra_48_to_72', 'Tau_delta_inter_48_to_72_to_72_to_96', 'Tau_delta_intra_72_to_96']
+Sample_nb            str
+NaCl_t0          float64
+Rs_t0            float64
+CPEc_T_t0        float64
+CPEc_P_t0        float64
+                  ...   
+CPE_ct_T_t96     float64
+CPE_ct_P_t96     float64
+Rct_t96          float64
+R_0.1_EIS_t96    float64
+Type_t96             str
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 144)
+[INFO] Final columns: ['Sample_nb', 'Type', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'NaCl_avg_48_to_72', 'Rs_avg_48_to_72', 'Rs_std_48_to_72', 'CPEc_T_avg_48_to_72', 'CPEc_T_std_48_to_72', 'CPEc_P_avg_48_to_72', 'CPEc_P_std_48_to_72', 'Rc_avg_48_to_72', 'Rc_std_48_to_72', 'CPE_ct_T_avg_48_to_72', 'CPE_ct_T_std_48_to_72', 'CPE_ct_P_avg_48_to_72', 'CPE_ct_P_std_48_to_72', 'Rct_avg_48_to_72', 'Rct_std_48_to_72', 'R_0.1_EIS_avg_48_to_72', 'R_0.1_EIS_std_48_to_72', 'NaCl_avg_72_to_96', 'Rs_avg_72_to_96', 'Rs_std_72_to_96', 'CPEc_T_avg_72_to_96', 'CPEc_T_std_72_to_96', 'CPEc_P_avg_72_to_96', 'CPEc_P_std_72_to_96', 'Rc_avg_72_to_96', 'Rc_std_72_to_96', 'CPE_ct_T_avg_72_to_96', 'CPE_ct_T_std_72_to_96', 'CPE_ct_P_avg_72_to_96', 'CPE_ct_P_std_72_to_96', 'Rct_avg_72_to_96', 'Rct_std_72_to_96', 'R_0.1_EIS_avg_72_to_96', 'R_0.1_EIS_std_72_to_96', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Tau_avg_48_to_72', 'Tau_std_48_to_72', 'Tau_avg_72_to_96', 'Tau_std_72_to_96', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Rc_delta_inter_24_to_48_to_48_to_72', 'Rc_delta_intra_48_to_72', 'Rc_delta_inter_48_to_72_to_72_to_96', 'Rc_delta_intra_72_to_96', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'Tau_delta_inter_24_to_48_to_48_to_72', 'Tau_delta_intra_48_to_72', 'Tau_delta_inter_48_to_72_to_72_to_96', 'Tau_delta_intra_72_to_96', 'CPEc_T_avg_0_to_48', 'CPEc_T_std_0_to_48', 'CPEc_P_avg_0_to_48', 'CPEc_P_std_0_to_48', 'Rc_avg_0_to_48', 'Rc_std_0_to_48', 'CPE_ct_T_avg_0_to_48', 'CPE_ct_T_std_0_to_48', 'CPE_ct_P_avg_0_to_48', 'CPE_ct_P_std_0_to_48', 'Rct_avg_0_to_48', 'Rct_std_0_to_48', 'R_0.1_EIS_avg_0_to_48', 'R_0.1_EIS_std_0_to_48', 'CPEc_T_avg_24_to_72', 'CPEc_T_std_24_to_72', 'CPEc_P_avg_24_to_72', 'CPEc_P_std_24_to_72', 'Rc_avg_24_to_72', 'Rc_std_24_to_72', 'CPE_ct_T_avg_24_to_72', 'CPE_ct_T_std_24_to_72', 'CPE_ct_P_avg_24_to_72', 'CPE_ct_P_std_24_to_72', 'Rct_avg_24_to_72', 'Rct_std_24_to_72', 'R_0.1_EIS_avg_24_to_72', 'R_0.1_EIS_std_24_to_72', 'CPEc_T_avg_48_to_96', 'CPEc_T_std_48_to_96', 'CPEc_P_avg_48_to_96', 'CPEc_P_std_48_to_96', 'Rc_avg_48_to_96', 'Rc_std_48_to_96', 'CPE_ct_T_avg_48_to_96', 'CPE_ct_T_std_48_to_96', 'CPE_ct_P_avg_48_to_96', 'CPE_ct_P_std_48_to_96', 'Rct_avg_48_to_96', 'Rct_std_48_to_96', 'R_0.1_EIS_avg_48_to_96', 'R_0.1_EIS_std_48_to_96', 'Tau_avg_0_to_48', 'Tau_std_0_to_48', 'Tau_avg_24_to_72', 'Tau_std_24_to_72', 'Tau_avg_48_to_96', 'Tau_std_48_to_96', 'Rc_delta_intra_0_to_48', 'Rc_delta_intra_48_to_96', 'Tau_delta_intra_0_to_48', 'Tau_delta_intra_48_to_96']
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 64)
+[INFO] Final columns: ['Sample_nb', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'CPEc_T_avg_0_to_48', 'CPEc_T_std_0_to_48', 'CPEc_P_avg_0_to_48', 'CPEc_P_std_0_to_48', 'Rc_avg_0_to_48', 'Rc_std_0_to_48', 'CPE_ct_T_avg_0_to_48', 'CPE_ct_T_std_0_to_48', 'CPE_ct_P_avg_0_to_48', 'CPE_ct_P_std_0_to_48', 'Rct_avg_0_to_48', 'Rct_std_0_to_48', 'R_0.1_EIS_avg_0_to_48', 'R_0.1_EIS_std_0_to_48', 'Tau_avg_0_to_48', 'Tau_std_0_to_48', 'Rc_delta_intra_0_to_48', 'Tau_delta_intra_0_to_48', 'target_Type_t48']
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 64)
+[INFO] Final columns: ['Sample_nb', 'Type', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'CPEc_T_avg_0_to_48', 'CPEc_T_std_0_to_48', 'CPEc_P_avg_0_to_48', 'CPEc_P_std_0_to_48', 'Rc_avg_0_to_48', 'Rc_std_0_to_48', 'CPE_ct_T_avg_0_to_48', 'CPE_ct_T_std_0_to_48', 'CPE_ct_P_avg_0_to_48', 'CPE_ct_P_std_0_to_48', 'Rct_avg_0_to_48', 'Rct_std_0_to_48', 'R_0.1_EIS_avg_0_to_48', 'R_0.1_EIS_std_0_to_48', 'Tau_avg_0_to_48', 'Tau_std_0_to_48', 'Rc_delta_intra_0_to_48', 'Tau_delta_intra_0_to_48']
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 64)
+[INFO] Final columns: ['Sample_nb', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'CPEc_T_avg_0_to_48', 'CPEc_T_std_0_to_48', 'CPEc_P_avg_0_to_48', 'CPEc_P_std_0_to_48', 'Rc_avg_0_to_48', 'Rc_std_0_to_48', 'CPE_ct_T_avg_0_to_48', 'CPE_ct_T_std_0_to_48', 'CPE_ct_P_avg_0_to_48', 'CPE_ct_P_std_0_to_48', 'Rct_avg_0_to_48', 'Rct_std_0_to_48', 'R_0.1_EIS_avg_0_to_48', 'R_0.1_EIS_std_0_to_48', 'Tau_avg_0_to_48', 'Tau_std_0_to_48', 'Rc_delta_intra_0_to_48', 'Tau_delta_intra_0_to_48', 'target_Type_t96']
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 34)
+[INFO] Final columns: ['Sample_nb', 'Type', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48']
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 34)
+[INFO] Variables : ['Sample_nb', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'target_Type_t96']
+[INFO] Dataset : data_3_1  |  23 samples  |  32 features
+
+=================================================================
+STEP 1 — PRESCREENING (MI + ANOVA + Lasso)
+=================================================================
+
+Top 30 features — MI + ANOVA combined score:
+  #01  score=1.9397  Rs_avg_24_to_48
+  #02  score=1.8263  NaCl_avg_0_to_24
+  #03  score=1.5267  Rc_avg_24_to_48
+  #04  score=1.2031  R_0.1_EIS_avg_24_to_48
+  #05  score=1.1774  Rc_std_24_to_48
+  #06  score=1.1314  Rc_avg_0_to_24
+  #07  score=1.0771  Rs_std_24_to_48
+  #08  score=0.9893  Tau_avg_0_to_24
+  #09  score=0.9397  Rs_avg_0_to_24
+  #10  score=0.9397  NaCl_avg_24_to_48
+  #11  score=0.9310  Tau_avg_24_to_48
+  #12  score=0.8736  R_0.1_EIS_std_24_to_48
+  #13  score=0.8485  Tau_std_24_to_48
+  #14  score=0.6302  CPEc_T_avg_24_to_48
+  #15  score=0.6302  CPEc_T_std_24_to_48
+  #16  score=0.5325  Rc_std_0_to_24
+  #17  score=0.4797  CPEc_T_avg_0_to_24
+  #18  score=0.4037  CPEc_P_avg_0_to_24
+  #19  score=0.3956  Rc_delta_intra_24_to_48
+  #20  score=0.3955  Tau_std_0_to_24
+  #21  score=0.3430  Rc_delta_inter_0_to_24_to_24_to_48
+  #22  score=0.3347  CPEc_T_std_0_to_24
+  #23  score=0.3268  CPEc_P_std_24_to_48
+  #24  score=0.3136  Tau_delta_inter_0_to_24_to_24_to_48
+  #25  score=0.3037  Tau_delta_intra_24_to_48
+  #26  score=0.2738  Tau_delta_intra_0_to_24
+  #27  score=0.2493  Rc_delta_intra_0_to_24
+  #28  score=0.1781  Rs_std_0_to_24
+  #29  score=0.1371  R_0.1_EIS_std_0_to_24
+  #30  score=0.0887  R_0.1_EIS_avg_0_to_24
+
+Lasso prescreening...
+  → 13 non-zero Lasso features: ['NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'Rc_avg_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_24_to_48']
+
+Pool final — 30 features (MI+ANOVA ∪ Lasso):
+  #01  [MI+ANOVA + Lasso]  Rs_avg_24_to_48
+  #02  [MI+ANOVA + Lasso]  NaCl_avg_0_to_24
+  #03  [MI+ANOVA + Lasso]  Rc_avg_24_to_48
+  #04  [MI+ANOVA + Lasso]  R_0.1_EIS_avg_24_to_48
+  #05  [MI+ANOVA]  Rc_std_24_to_48
+  #06  [MI+ANOVA]  Rc_avg_0_to_24
+  #07  [MI+ANOVA + Lasso]  Rs_std_24_to_48
+  #08  [MI+ANOVA + Lasso]  Tau_avg_0_to_24
+  #09  [MI+ANOVA + Lasso]  Rs_avg_0_to_24
+  #10  [MI+ANOVA + Lasso]  NaCl_avg_24_to_48
+  #11  [MI+ANOVA]  Tau_avg_24_to_48
+  #12  [MI+ANOVA + Lasso]  R_0.1_EIS_std_24_to_48
+  #13  [MI+ANOVA + Lasso]  Tau_std_24_to_48
+  #14  [MI+ANOVA + Lasso]  CPEc_T_avg_24_to_48
+  #15  [MI+ANOVA + Lasso]  CPEc_T_std_24_to_48
+  #16  [MI+ANOVA]  Rc_std_0_to_24
+  #17  [MI+ANOVA]  CPEc_T_avg_0_to_24
+  #18  [MI+ANOVA]  CPEc_P_avg_0_to_24
+  #19  [MI+ANOVA]  Rc_delta_intra_24_to_48
+  #20  [MI+ANOVA]  Tau_std_0_to_24
+  #21  [MI+ANOVA]  Rc_delta_inter_0_to_24_to_24_to_48
+  #22  [MI+ANOVA]  CPEc_T_std_0_to_24
+  #23  [MI+ANOVA]  CPEc_P_std_24_to_48
+  #24  [MI+ANOVA]  Tau_delta_inter_0_to_24_to_24_to_48
+  #25  [MI+ANOVA]  Tau_delta_intra_24_to_48
+  #26  [MI+ANOVA]  Tau_delta_intra_0_to_24
+  #27  [MI+ANOVA]  Rc_delta_intra_0_to_24
+  #28  [MI+ANOVA]  Rs_std_0_to_24
+  #29  [MI+ANOVA + Lasso]  R_0.1_EIS_std_0_to_24
+  #30  [MI+ANOVA]  R_0.1_EIS_avg_0_to_24
+
+[INFO] STOP_BEFORE_SEARCH=True — data prep + prescreening done. Stopping before STEP 2 (exhaustive/beam search).
+[INFO] Set STOP_BEFORE_SEARCH = False and re-run this cell to launch the full search.
+[INFO] Dataset : data_3_1  |  23 samples  |  32 features
+
+=================================================================
+STEP 1 — PRESCREENING (MI + ANOVA + Lasso)
+=================================================================
+
+Top 30 features — MI + ANOVA combined score:
+  #01  score=1.9397  Rs_avg_24_to_48
+  #02  score=1.8263  NaCl_avg_0_to_24
+  #03  score=1.5267  Rc_avg_24_to_48
+  #04  score=1.2031  R_0.1_EIS_avg_24_to_48
+  #05  score=1.1774  Rc_std_24_to_48
+  #06  score=1.1314  Rc_avg_0_to_24
+  #07  score=1.0771  Rs_std_24_to_48
+  #08  score=0.9893  Tau_avg_0_to_24
+  #09  score=0.9397  Rs_avg_0_to_24
+  #10  score=0.9397  NaCl_avg_24_to_48
+  #11  score=0.9310  Tau_avg_24_to_48
+  #12  score=0.8736  R_0.1_EIS_std_24_to_48
+  #13  score=0.8485  Tau_std_24_to_48
+  #14  score=0.6302  CPEc_T_avg_24_to_48
+  #15  score=0.6302  CPEc_T_std_24_to_48
+  #16  score=0.5325  Rc_std_0_to_24
+  #17  score=0.4797  CPEc_T_avg_0_to_24
+  #18  score=0.4037  CPEc_P_avg_0_to_24
+  #19  score=0.3956  Rc_delta_intra_24_to_48
+  #20  score=0.3955  Tau_std_0_to_24
+  #21  score=0.3430  Rc_delta_inter_0_to_24_to_24_to_48
+  #22  score=0.3347  CPEc_T_std_0_to_24
+  #23  score=0.3268  CPEc_P_std_24_to_48
+  #24  score=0.3136  Tau_delta_inter_0_to_24_to_24_to_48
+  #25  score=0.3037  Tau_delta_intra_24_to_48
+  #26  score=0.2738  Tau_delta_intra_0_to_24
+  #27  score=0.2493  Rc_delta_intra_0_to_24
+  #28  score=0.1781  Rs_std_0_to_24
+  #29  score=0.1371  R_0.1_EIS_std_0_to_24
+  #30  score=0.0887  R_0.1_EIS_avg_0_to_24
+
+Lasso prescreening...
+  → 13 non-zero Lasso features: ['NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'Rc_avg_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_24_to_48']
+
+Pool final — 30 features (MI+ANOVA ∪ Lasso):
+  #01  [MI+ANOVA + Lasso]  Rs_avg_24_to_48
+  #02  [MI+ANOVA + Lasso]  NaCl_avg_0_to_24
+  #03  [MI+ANOVA + Lasso]  Rc_avg_24_to_48
+  #04  [MI+ANOVA + Lasso]  R_0.1_EIS_avg_24_to_48
+  #05  [MI+ANOVA]  Rc_std_24_to_48
+  #06  [MI+ANOVA]  Rc_avg_0_to_24
+  #07  [MI+ANOVA + Lasso]  Rs_std_24_to_48
+  #08  [MI+ANOVA + Lasso]  Tau_avg_0_to_24
+  #09  [MI+ANOVA + Lasso]  Rs_avg_0_to_24
+  #10  [MI+ANOVA + Lasso]  NaCl_avg_24_to_48
+  #11  [MI+ANOVA]  Tau_avg_24_to_48
+  #12  [MI+ANOVA + Lasso]  R_0.1_EIS_std_24_to_48
+  #13  [MI+ANOVA + Lasso]  Tau_std_24_to_48
+  #14  [MI+ANOVA + Lasso]  CPEc_T_avg_24_to_48
+  #15  [MI+ANOVA + Lasso]  CPEc_T_std_24_to_48
+  #16  [MI+ANOVA]  Rc_std_0_to_24
+  #17  [MI+ANOVA]  CPEc_T_avg_0_to_24
+  #18  [MI+ANOVA]  CPEc_P_avg_0_to_24
+  #19  [MI+ANOVA]  Rc_delta_intra_24_to_48
+  #20  [MI+ANOVA]  Tau_std_0_to_24
+  #21  [MI+ANOVA]  Rc_delta_inter_0_to_24_to_24_to_48
+  #22  [MI+ANOVA]  CPEc_T_std_0_to_24
+  #23  [MI+ANOVA]  CPEc_P_std_24_to_48
+  #24  [MI+ANOVA]  Tau_delta_inter_0_to_24_to_24_to_48
+  #25  [MI+ANOVA]  Tau_delta_intra_24_to_48
+  #26  [MI+ANOVA]  Tau_delta_intra_0_to_24
+  #27  [MI+ANOVA]  Rc_delta_intra_0_to_24
+  #28  [MI+ANOVA]  Rs_std_0_to_24
+  #29  [MI+ANOVA + Lasso]  R_0.1_EIS_std_0_to_24
+  #30  [MI+ANOVA]  R_0.1_EIS_avg_0_to_24
+
+[INFO] STOP_BEFORE_SEARCH=True — data prep + prescreening done. Stopping before STEP 2 (exhaustive/beam search).
+[INFO] Set STOP_BEFORE_SEARCH = False and re-run this cell to launch the full search.
+(23, 441)
+[INFO] Standardizing decimal separators across the entire dataset...
+[INFO] Sanitization complete. All numeric features are now US-compliant float64.
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 95)
+[INFO] Final columns: ['Sample_nb', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'Type_avg_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Type_avg_24_to_48', 'NaCl_avg_48_to_72', 'Rs_avg_48_to_72', 'Rs_std_48_to_72', 'CPEc_T_avg_48_to_72', 'CPEc_T_std_48_to_72', 'CPEc_P_avg_48_to_72', 'CPEc_P_std_48_to_72', 'Rc_avg_48_to_72', 'Rc_std_48_to_72', 'CPE_ct_T_avg_48_to_72', 'CPE_ct_T_std_48_to_72', 'CPE_ct_P_avg_48_to_72', 'CPE_ct_P_std_48_to_72', 'Rct_avg_48_to_72', 'Rct_std_48_to_72', 'R_0.1_EIS_avg_48_to_72', 'R_0.1_EIS_std_48_to_72', 'Type_avg_48_to_72', 'NaCl_avg_72_to_96', 'Rs_avg_72_to_96', 'Rs_std_72_to_96', 'CPEc_T_avg_72_to_96', 'CPEc_T_std_72_to_96', 'CPEc_P_avg_72_to_96', 'CPEc_P_std_72_to_96', 'Rc_avg_72_to_96', 'Rc_std_72_to_96', 'CPE_ct_T_avg_72_to_96', 'CPE_ct_T_std_72_to_96', 'CPE_ct_P_avg_72_to_96', 'CPE_ct_P_std_72_to_96', 'Rct_avg_72_to_96', 'Rct_std_72_to_96', 'R_0.1_EIS_avg_72_to_96', 'R_0.1_EIS_std_72_to_96', 'Type_avg_72_to_96', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Tau_avg_48_to_72', 'Tau_std_48_to_72', 'Tau_avg_72_to_96', 'Tau_std_72_to_96', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Rc_delta_inter_24_to_48_to_48_to_72', 'Rc_delta_intra_48_to_72', 'Rc_delta_inter_48_to_72_to_72_to_96', 'Rc_delta_intra_72_to_96', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'Tau_delta_inter_24_to_48_to_48_to_72', 'Tau_delta_intra_48_to_72', 'Tau_delta_inter_48_to_72_to_72_to_96', 'Tau_delta_intra_72_to_96']
+Final columns: ['Sample_nb', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'Type_avg_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Type_avg_24_to_48', 'NaCl_avg_48_to_72', 'Rs_avg_48_to_72', 'Rs_std_48_to_72', 'CPEc_T_avg_48_to_72', 'CPEc_T_std_48_to_72', 'CPEc_P_avg_48_to_72', 'CPEc_P_std_48_to_72', 'Rc_avg_48_to_72', 'Rc_std_48_to_72', 'CPE_ct_T_avg_48_to_72', 'CPE_ct_T_std_48_to_72', 'CPE_ct_P_avg_48_to_72', 'CPE_ct_P_std_48_to_72', 'Rct_avg_48_to_72', 'Rct_std_48_to_72', 'R_0.1_EIS_avg_48_to_72', 'R_0.1_EIS_std_48_to_72', 'Type_avg_48_to_72', 'NaCl_avg_72_to_96', 'Rs_avg_72_to_96', 'Rs_std_72_to_96', 'CPEc_T_avg_72_to_96', 'CPEc_T_std_72_to_96', 'CPEc_P_avg_72_to_96', 'CPEc_P_std_72_to_96', 'Rc_avg_72_to_96', 'Rc_std_72_to_96', 'CPE_ct_T_avg_72_to_96', 'CPE_ct_T_std_72_to_96', 'CPE_ct_P_avg_72_to_96', 'CPE_ct_P_std_72_to_96', 'Rct_avg_72_to_96', 'Rct_std_72_to_96', 'R_0.1_EIS_avg_72_to_96', 'R_0.1_EIS_std_72_to_96', 'Type_avg_72_to_96', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Tau_avg_48_to_72', 'Tau_std_48_to_72', 'Tau_avg_72_to_96', 'Tau_std_72_to_96', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Rc_delta_inter_24_to_48_to_48_to_72', 'Rc_delta_intra_48_to_72', 'Rc_delta_inter_48_to_72_to_72_to_96', 'Rc_delta_intra_72_to_96', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'Tau_delta_inter_24_to_48_to_48_to_72', 'Tau_delta_intra_48_to_72', 'Tau_delta_inter_48_to_72_to_72_to_96', 'Tau_delta_intra_72_to_96']
+(23, 95)
+<class 'pandas.DataFrame'>
+RangeIndex: 23 entries, 0 to 22
+Data columns (total 95 columns):
+ #   Column                                Non-Null Count  Dtype   
+---  ------                                --------------  -----   
+ 0   Sample_nb                             23 non-null     str     
+ 1   NaCl_avg_0_to_24                      23 non-null     float64 
+ 2   Rs_avg_0_to_24                        23 non-null     float64 
+ 3   Rs_std_0_to_24                        23 non-null     float64 
+ 4   CPEc_T_avg_0_to_24                    23 non-null     float64 
+ 5   CPEc_T_std_0_to_24                    23 non-null     float64 
+ 6   CPEc_P_avg_0_to_24                    23 non-null     float64 
+ 7   CPEc_P_std_0_to_24                    23 non-null     float64 
+ 8   Rc_avg_0_to_24                        23 non-null     float64 
+ 9   Rc_std_0_to_24                        23 non-null     float64 
+ 10  CPE_ct_T_avg_0_to_24                  23 non-null     float64 
+ 11  CPE_ct_T_std_0_to_24                  23 non-null     float64 
+ 12  CPE_ct_P_avg_0_to_24                  23 non-null     float64 
+ 13  CPE_ct_P_std_0_to_24                  23 non-null     float64 
+ 14  Rct_avg_0_to_24                       23 non-null     float64 
+ 15  Rct_std_0_to_24                       23 non-null     float64 
+ 16  R_0.1_EIS_avg_0_to_24                 23 non-null     float64 
+ 17  R_0.1_EIS_std_0_to_24                 23 non-null     float64 
+ 18  Type_avg_0_to_24                      23 non-null     category
+ 19  NaCl_avg_24_to_48                     23 non-null     float64 
+ 20  Rs_avg_24_to_48                       23 non-null     float64 
+ 21  Rs_std_24_to_48                       23 non-null     float64 
+ 22  CPEc_T_avg_24_to_48                   23 non-null     float64 
+ 23  CPEc_T_std_24_to_48                   23 non-null     float64 
+ 24  CPEc_P_avg_24_to_48                   23 non-null     float64 
+ 25  CPEc_P_std_24_to_48                   23 non-null     float64 
+ 26  Rc_avg_24_to_48                       23 non-null     float64 
+ 27  Rc_std_24_to_48                       23 non-null     float64 
+ 28  CPE_ct_T_avg_24_to_48                 23 non-null     float64 
+ 29  CPE_ct_T_std_24_to_48                 23 non-null     float64 
+ 30  CPE_ct_P_avg_24_to_48                 23 non-null     float64 
+ 31  CPE_ct_P_std_24_to_48                 23 non-null     float64 
+ 32  Rct_avg_24_to_48                      23 non-null     float64 
+ 33  Rct_std_24_to_48                      23 non-null     float64 
+ 34  R_0.1_EIS_avg_24_to_48                23 non-null     float64 
+ 35  R_0.1_EIS_std_24_to_48                23 non-null     float64 
+ 36  Type_avg_24_to_48                     23 non-null     category
+ 37  NaCl_avg_48_to_72                     23 non-null     float64 
+ 38  Rs_avg_48_to_72                       23 non-null     float64 
+ 39  Rs_std_48_to_72                       23 non-null     float64 
+ 40  CPEc_T_avg_48_to_72                   23 non-null     float64 
+ 41  CPEc_T_std_48_to_72                   23 non-null     float64 
+ 42  CPEc_P_avg_48_to_72                   23 non-null     float64 
+ 43  CPEc_P_std_48_to_72                   23 non-null     float64 
+ 44  Rc_avg_48_to_72                       23 non-null     float64 
+ 45  Rc_std_48_to_72                       23 non-null     float64 
+ 46  CPE_ct_T_avg_48_to_72                 23 non-null     float64 
+ 47  CPE_ct_T_std_48_to_72                 23 non-null     float64 
+ 48  CPE_ct_P_avg_48_to_72                 23 non-null     float64 
+ 49  CPE_ct_P_std_48_to_72                 23 non-null     float64 
+ 50  Rct_avg_48_to_72                      23 non-null     float64 
+ 51  Rct_std_48_to_72                      23 non-null     float64 
+ 52  R_0.1_EIS_avg_48_to_72                23 non-null     float64 
+ 53  R_0.1_EIS_std_48_to_72                23 non-null     float64 
+ 54  Type_avg_48_to_72                     23 non-null     category
+ 55  NaCl_avg_72_to_96                     23 non-null     float64 
+ 56  Rs_avg_72_to_96                       23 non-null     float64 
+ 57  Rs_std_72_to_96                       23 non-null     float64 
+ 58  CPEc_T_avg_72_to_96                   23 non-null     float64 
+ 59  CPEc_T_std_72_to_96                   23 non-null     float64 
+ 60  CPEc_P_avg_72_to_96                   23 non-null     float64 
+ 61  CPEc_P_std_72_to_96                   23 non-null     float64 
+ 62  Rc_avg_72_to_96                       23 non-null     float64 
+ 63  Rc_std_72_to_96                       23 non-null     float64 
+ 64  CPE_ct_T_avg_72_to_96                 23 non-null     float64 
+ 65  CPE_ct_T_std_72_to_96                 23 non-null     float64 
+ 66  CPE_ct_P_avg_72_to_96                 23 non-null     float64 
+ 67  CPE_ct_P_std_72_to_96                 23 non-null     float64 
+ 68  Rct_avg_72_to_96                      23 non-null     float64 
+ 69  Rct_std_72_to_96                      23 non-null     float64 
+ 70  R_0.1_EIS_avg_72_to_96                23 non-null     float64 
+ 71  R_0.1_EIS_std_72_to_96                23 non-null     float64 
+ 72  Type_avg_72_to_96                     23 non-null     category
+ 73  Tau_avg_0_to_24                       23 non-null     float64 
+ 74  Tau_std_0_to_24                       23 non-null     float64 
+ 75  Tau_avg_24_to_48                      23 non-null     float64 
+ 76  Tau_std_24_to_48                      23 non-null     float64 
+ 77  Tau_avg_48_to_72                      23 non-null     float64 
+ 78  Tau_std_48_to_72                      23 non-null     float64 
+ 79  Tau_avg_72_to_96                      23 non-null     float64 
+ 80  Tau_std_72_to_96                      23 non-null     float64 
+ 81  Rc_delta_intra_0_to_24                23 non-null     float64 
+ 82  Rc_delta_inter_0_to_24_to_24_to_48    23 non-null     float64 
+ 83  Rc_delta_intra_24_to_48               23 non-null     float64 
+ 84  Rc_delta_inter_24_to_48_to_48_to_72   23 non-null     float64 
+ 85  Rc_delta_intra_48_to_72               23 non-null     float64 
+ 86  Rc_delta_inter_48_to_72_to_72_to_96   23 non-null     float64 
+ 87  Rc_delta_intra_72_to_96               23 non-null     float64 
+ 88  Tau_delta_intra_0_to_24               23 non-null     float64 
+ 89  Tau_delta_inter_0_to_24_to_24_to_48   23 non-null     float64 
+ 90  Tau_delta_intra_24_to_48              23 non-null     float64 
+ 91  Tau_delta_inter_24_to_48_to_48_to_72  23 non-null     float64 
+ 92  Tau_delta_intra_48_to_72              23 non-null     float64 
+ 93  Tau_delta_inter_48_to_72_to_72_to_96  23 non-null     float64 
+ 94  Tau_delta_intra_72_to_96              23 non-null     float64 
+dtypes: category(4), float64(90), str(1)
+memory usage: 16.6 KB
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 92)
+[INFO] Final columns: ['Sample_nb', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'NaCl_avg_48_to_72', 'Rs_avg_48_to_72', 'Rs_std_48_to_72', 'CPEc_T_avg_48_to_72', 'CPEc_T_std_48_to_72', 'CPEc_P_avg_48_to_72', 'CPEc_P_std_48_to_72', 'Rc_avg_48_to_72', 'Rc_std_48_to_72', 'CPE_ct_T_avg_48_to_72', 'CPE_ct_T_std_48_to_72', 'CPE_ct_P_avg_48_to_72', 'CPE_ct_P_std_48_to_72', 'Rct_avg_48_to_72', 'Rct_std_48_to_72', 'R_0.1_EIS_avg_48_to_72', 'R_0.1_EIS_std_48_to_72', 'NaCl_avg_72_to_96', 'Rs_avg_72_to_96', 'Rs_std_72_to_96', 'CPEc_T_avg_72_to_96', 'CPEc_T_std_72_to_96', 'CPEc_P_avg_72_to_96', 'CPEc_P_std_72_to_96', 'Rc_avg_72_to_96', 'Rc_std_72_to_96', 'CPE_ct_T_avg_72_to_96', 'CPE_ct_T_std_72_to_96', 'CPE_ct_P_avg_72_to_96', 'CPE_ct_P_std_72_to_96', 'Rct_avg_72_to_96', 'Rct_std_72_to_96', 'R_0.1_EIS_avg_72_to_96', 'R_0.1_EIS_std_72_to_96', 'Type_avg_72_to_96', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Tau_avg_48_to_72', 'Tau_std_48_to_72', 'Tau_avg_72_to_96', 'Tau_std_72_to_96', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Rc_delta_inter_24_to_48_to_48_to_72', 'Rc_delta_intra_48_to_72', 'Rc_delta_inter_48_to_72_to_72_to_96', 'Rc_delta_intra_72_to_96', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'Tau_delta_inter_24_to_48_to_48_to_72', 'Tau_delta_intra_48_to_72', 'Tau_delta_inter_48_to_72_to_72_to_96', 'Tau_delta_intra_72_to_96']
+Sample_nb            str
+NaCl_t0          float64
+Rs_t0            float64
+CPEc_T_t0        float64
+CPEc_P_t0        float64
+                  ...   
+CPE_ct_T_t96     float64
+CPE_ct_P_t96     float64
+Rct_t96          float64
+R_0.1_EIS_t96    float64
+Type_t96             str
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 144)
+[INFO] Final columns: ['Sample_nb', 'Type', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'NaCl_avg_48_to_72', 'Rs_avg_48_to_72', 'Rs_std_48_to_72', 'CPEc_T_avg_48_to_72', 'CPEc_T_std_48_to_72', 'CPEc_P_avg_48_to_72', 'CPEc_P_std_48_to_72', 'Rc_avg_48_to_72', 'Rc_std_48_to_72', 'CPE_ct_T_avg_48_to_72', 'CPE_ct_T_std_48_to_72', 'CPE_ct_P_avg_48_to_72', 'CPE_ct_P_std_48_to_72', 'Rct_avg_48_to_72', 'Rct_std_48_to_72', 'R_0.1_EIS_avg_48_to_72', 'R_0.1_EIS_std_48_to_72', 'NaCl_avg_72_to_96', 'Rs_avg_72_to_96', 'Rs_std_72_to_96', 'CPEc_T_avg_72_to_96', 'CPEc_T_std_72_to_96', 'CPEc_P_avg_72_to_96', 'CPEc_P_std_72_to_96', 'Rc_avg_72_to_96', 'Rc_std_72_to_96', 'CPE_ct_T_avg_72_to_96', 'CPE_ct_T_std_72_to_96', 'CPE_ct_P_avg_72_to_96', 'CPE_ct_P_std_72_to_96', 'Rct_avg_72_to_96', 'Rct_std_72_to_96', 'R_0.1_EIS_avg_72_to_96', 'R_0.1_EIS_std_72_to_96', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Tau_avg_48_to_72', 'Tau_std_48_to_72', 'Tau_avg_72_to_96', 'Tau_std_72_to_96', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Rc_delta_inter_24_to_48_to_48_to_72', 'Rc_delta_intra_48_to_72', 'Rc_delta_inter_48_to_72_to_72_to_96', 'Rc_delta_intra_72_to_96', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'Tau_delta_inter_24_to_48_to_48_to_72', 'Tau_delta_intra_48_to_72', 'Tau_delta_inter_48_to_72_to_72_to_96', 'Tau_delta_intra_72_to_96', 'CPEc_T_avg_0_to_48', 'CPEc_T_std_0_to_48', 'CPEc_P_avg_0_to_48', 'CPEc_P_std_0_to_48', 'Rc_avg_0_to_48', 'Rc_std_0_to_48', 'CPE_ct_T_avg_0_to_48', 'CPE_ct_T_std_0_to_48', 'CPE_ct_P_avg_0_to_48', 'CPE_ct_P_std_0_to_48', 'Rct_avg_0_to_48', 'Rct_std_0_to_48', 'R_0.1_EIS_avg_0_to_48', 'R_0.1_EIS_std_0_to_48', 'CPEc_T_avg_24_to_72', 'CPEc_T_std_24_to_72', 'CPEc_P_avg_24_to_72', 'CPEc_P_std_24_to_72', 'Rc_avg_24_to_72', 'Rc_std_24_to_72', 'CPE_ct_T_avg_24_to_72', 'CPE_ct_T_std_24_to_72', 'CPE_ct_P_avg_24_to_72', 'CPE_ct_P_std_24_to_72', 'Rct_avg_24_to_72', 'Rct_std_24_to_72', 'R_0.1_EIS_avg_24_to_72', 'R_0.1_EIS_std_24_to_72', 'CPEc_T_avg_48_to_96', 'CPEc_T_std_48_to_96', 'CPEc_P_avg_48_to_96', 'CPEc_P_std_48_to_96', 'Rc_avg_48_to_96', 'Rc_std_48_to_96', 'CPE_ct_T_avg_48_to_96', 'CPE_ct_T_std_48_to_96', 'CPE_ct_P_avg_48_to_96', 'CPE_ct_P_std_48_to_96', 'Rct_avg_48_to_96', 'Rct_std_48_to_96', 'R_0.1_EIS_avg_48_to_96', 'R_0.1_EIS_std_48_to_96', 'Tau_avg_0_to_48', 'Tau_std_0_to_48', 'Tau_avg_24_to_72', 'Tau_std_24_to_72', 'Tau_avg_48_to_96', 'Tau_std_48_to_96', 'Rc_delta_intra_0_to_48', 'Rc_delta_intra_48_to_96', 'Tau_delta_intra_0_to_48', 'Tau_delta_intra_48_to_96']
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 64)
+[INFO] Final columns: ['Sample_nb', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'CPEc_T_avg_0_to_48', 'CPEc_T_std_0_to_48', 'CPEc_P_avg_0_to_48', 'CPEc_P_std_0_to_48', 'Rc_avg_0_to_48', 'Rc_std_0_to_48', 'CPE_ct_T_avg_0_to_48', 'CPE_ct_T_std_0_to_48', 'CPE_ct_P_avg_0_to_48', 'CPE_ct_P_std_0_to_48', 'Rct_avg_0_to_48', 'Rct_std_0_to_48', 'R_0.1_EIS_avg_0_to_48', 'R_0.1_EIS_std_0_to_48', 'Tau_avg_0_to_48', 'Tau_std_0_to_48', 'Rc_delta_intra_0_to_48', 'Tau_delta_intra_0_to_48', 'target_Type_t48']
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 64)
+[INFO] Final columns: ['Sample_nb', 'Type', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'CPEc_T_avg_0_to_48', 'CPEc_T_std_0_to_48', 'CPEc_P_avg_0_to_48', 'CPEc_P_std_0_to_48', 'Rc_avg_0_to_48', 'Rc_std_0_to_48', 'CPE_ct_T_avg_0_to_48', 'CPE_ct_T_std_0_to_48', 'CPE_ct_P_avg_0_to_48', 'CPE_ct_P_std_0_to_48', 'Rct_avg_0_to_48', 'Rct_std_0_to_48', 'R_0.1_EIS_avg_0_to_48', 'R_0.1_EIS_std_0_to_48', 'Tau_avg_0_to_48', 'Tau_std_0_to_48', 'Rc_delta_intra_0_to_48', 'Tau_delta_intra_0_to_48']
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 64)
+[INFO] Final columns: ['Sample_nb', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'CPE_ct_T_avg_0_to_24', 'CPE_ct_T_std_0_to_24', 'CPE_ct_P_avg_0_to_24', 'CPE_ct_P_std_0_to_24', 'Rct_avg_0_to_24', 'Rct_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'CPE_ct_T_avg_24_to_48', 'CPE_ct_T_std_24_to_48', 'CPE_ct_P_avg_24_to_48', 'CPE_ct_P_std_24_to_48', 'Rct_avg_24_to_48', 'Rct_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'CPEc_T_avg_0_to_48', 'CPEc_T_std_0_to_48', 'CPEc_P_avg_0_to_48', 'CPEc_P_std_0_to_48', 'Rc_avg_0_to_48', 'Rc_std_0_to_48', 'CPE_ct_T_avg_0_to_48', 'CPE_ct_T_std_0_to_48', 'CPE_ct_P_avg_0_to_48', 'CPE_ct_P_std_0_to_48', 'Rct_avg_0_to_48', 'Rct_std_0_to_48', 'R_0.1_EIS_avg_0_to_48', 'R_0.1_EIS_std_0_to_48', 'Tau_avg_0_to_48', 'Tau_std_0_to_48', 'Rc_delta_intra_0_to_48', 'Tau_delta_intra_0_to_48', 'target_Type_t96']
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 34)
+[INFO] Final columns: ['Sample_nb', 'Type', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48']
+Sample_nb             str
+NaCl_t0           float64
+Rs_t0             float64
+CPEc_T_t0         float64
+CPEc_P_t0         float64
+                   ...   
+CPE_ct_T_t96      float64
+CPE_ct_P_t96      float64
+Rct_t96           float64
+R_0.1_EIS_t96     float64
+Type_t96         category
+Length: 441, dtype: object
+[INFO] Pipeline complete. New shape: (23, 34)
+[INFO] Variables : ['Sample_nb', 'NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'Rs_std_0_to_24', 'CPEc_T_avg_0_to_24', 'CPEc_T_std_0_to_24', 'CPEc_P_avg_0_to_24', 'CPEc_P_std_0_to_24', 'Rc_avg_0_to_24', 'Rc_std_0_to_24', 'R_0.1_EIS_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'CPEc_P_avg_24_to_48', 'CPEc_P_std_24_to_48', 'Rc_avg_24_to_48', 'Rc_std_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_0_to_24', 'Tau_avg_24_to_48', 'Tau_std_24_to_48', 'Rc_delta_intra_0_to_24', 'Rc_delta_inter_0_to_24_to_24_to_48', 'Rc_delta_intra_24_to_48', 'Tau_delta_intra_0_to_24', 'Tau_delta_inter_0_to_24_to_24_to_48', 'Tau_delta_intra_24_to_48', 'target_Type_t96']
+[INFO] Dataset : data_3_1  |  23 samples  |  32 features
+
+=================================================================
+STEP 1 — PRESCREENING (MI + ANOVA + Lasso)
+=================================================================
+
+Top 30 features — MI + ANOVA combined score:
+  #01  score=1.9397  Rs_avg_24_to_48
+  #02  score=1.8263  NaCl_avg_0_to_24
+  #03  score=1.5267  Rc_avg_24_to_48
+  #04  score=1.2031  R_0.1_EIS_avg_24_to_48
+  #05  score=1.1774  Rc_std_24_to_48
+  #06  score=1.1314  Rc_avg_0_to_24
+  #07  score=1.0771  Rs_std_24_to_48
+  #08  score=0.9893  Tau_avg_0_to_24
+  #09  score=0.9397  Rs_avg_0_to_24
+  #10  score=0.9397  NaCl_avg_24_to_48
+  #11  score=0.9310  Tau_avg_24_to_48
+  #12  score=0.8736  R_0.1_EIS_std_24_to_48
+  #13  score=0.8485  Tau_std_24_to_48
+  #14  score=0.6302  CPEc_T_avg_24_to_48
+  #15  score=0.6302  CPEc_T_std_24_to_48
+  #16  score=0.5325  Rc_std_0_to_24
+  #17  score=0.4797  CPEc_T_avg_0_to_24
+  #18  score=0.4037  CPEc_P_avg_0_to_24
+  #19  score=0.3956  Rc_delta_intra_24_to_48
+  #20  score=0.3955  Tau_std_0_to_24
+  #21  score=0.3430  Rc_delta_inter_0_to_24_to_24_to_48
+  #22  score=0.3347  CPEc_T_std_0_to_24
+  #23  score=0.3268  CPEc_P_std_24_to_48
+  #24  score=0.3136  Tau_delta_inter_0_to_24_to_24_to_48
+  #25  score=0.3037  Tau_delta_intra_24_to_48
+  #26  score=0.2738  Tau_delta_intra_0_to_24
+  #27  score=0.2493  Rc_delta_intra_0_to_24
+  #28  score=0.1781  Rs_std_0_to_24
+  #29  score=0.1371  R_0.1_EIS_std_0_to_24
+  #30  score=0.0887  R_0.1_EIS_avg_0_to_24
+
+Lasso prescreening...
+  → 13 non-zero Lasso features: ['NaCl_avg_0_to_24', 'Rs_avg_0_to_24', 'R_0.1_EIS_std_0_to_24', 'NaCl_avg_24_to_48', 'Rs_avg_24_to_48', 'Rs_std_24_to_48', 'CPEc_T_avg_24_to_48', 'CPEc_T_std_24_to_48', 'Rc_avg_24_to_48', 'R_0.1_EIS_avg_24_to_48', 'R_0.1_EIS_std_24_to_48', 'Tau_avg_0_to_24', 'Tau_std_24_to_48']
+
+Pool final — 30 features (MI+ANOVA ∪ Lasso):
+  #01  [MI+ANOVA + Lasso]  Rs_avg_24_to_48
+  #02  [MI+ANOVA + Lasso]  NaCl_avg_0_to_24
+  #03  [MI+ANOVA + Lasso]  Rc_avg_24_to_48
+  #04  [MI+ANOVA + Lasso]  R_0.1_EIS_avg_24_to_48
+  #05  [MI+ANOVA]  Rc_std_24_to_48
+  #06  [MI+ANOVA]  Rc_avg_0_to_24
+  #07  [MI+ANOVA + Lasso]  Rs_std_24_to_48
+  #08  [MI+ANOVA + Lasso]  Tau_avg_0_to_24
+  #09  [MI+ANOVA + Lasso]  Rs_avg_0_to_24
+  #10  [MI+ANOVA + Lasso]  NaCl_avg_24_to_48
+  #11  [MI+ANOVA]  Tau_avg_24_to_48
+  #12  [MI+ANOVA + Lasso]  R_0.1_EIS_std_24_to_48
+  #13  [MI+ANOVA + Lasso]  Tau_std_24_to_48
+  #14  [MI+ANOVA + Lasso]  CPEc_T_avg_24_to_48
+  #15  [MI+ANOVA + Lasso]  CPEc_T_std_24_to_48
+  #16  [MI+ANOVA]  Rc_std_0_to_24
+  #17  [MI+ANOVA]  CPEc_T_avg_0_to_24
+  #18  [MI+ANOVA]  CPEc_P_avg_0_to_24
+  #19  [MI+ANOVA]  Rc_delta_intra_24_to_48
+  #20  [MI+ANOVA]  Tau_std_0_to_24
+  #21  [MI+ANOVA]  Rc_delta_inter_0_to_24_to_24_to_48
+  #22  [MI+ANOVA]  CPEc_T_std_0_to_24
+  #23  [MI+ANOVA]  CPEc_P_std_24_to_48
+  #24  [MI+ANOVA]  Tau_delta_inter_0_to_24_to_24_to_48
+  #25  [MI+ANOVA]  Tau_delta_intra_24_to_48
+  #26  [MI+ANOVA]  Tau_delta_intra_0_to_24
+  #27  [MI+ANOVA]  Rc_delta_intra_0_to_24
+  #28  [MI+ANOVA]  Rs_std_0_to_24
+  #29  [MI+ANOVA + Lasso]  R_0.1_EIS_std_0_to_24
+  #30  [MI+ANOVA]  R_0.1_EIS_avg_0_to_24
+
+[INFO] STOP_BEFORE_SEARCH=True — data prep + prescreening done. Stopping before STEP 2 (exhaustive/beam search).
+[INFO] Set STOP_BEFORE_SEARCH = False and re-run this cell to launch the full search.
+[INFO] Dataset: data_3_1  |  Task detected: classification
+[INFO] Reading best accuracy from: results\metal_only\excel\data_3_1_results_20260701_143705.xlsx
+[INFO] Best real accuracy (reference, from saved report) : 91.30%
+[INFO] Best real accuracy (reference, from saved report) : 91.30%
+[INFO] Cœurs CPU disponibles : 12  |  N_JOBS configuré : -2  |  RUN_PERMUTATIONS : True
+
+--- PERMUTATION TEST (data_3_1) ---
+  [Calibration] chronométrage d'1 permutation pour estimer le temps total...
