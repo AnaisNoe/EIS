@@ -1,0 +1,42 @@
+[INFO] Dataset tag        : data_1
+[INFO] Input CSV          : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\data\EIS_metal_concatenated_data.csv
+[INFO] Results search dir : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\results\metal_only\excel
+[INFO] Output dir         : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\validation_results\data_1
+[INFO] Checkpoint dir     : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\validation_results\checkpoints
+[INFO] Log file           : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\validation_results\data_1\data_1_validation_20260713_144054.txt
+
+======================================================================
+STEP A — Loading raw dataset
+======================================================================
+[INFO] Raw shape: (23, 441)
+[INFO] Standardizing decimal separators across the entire dataset...
+[INFO] Sanitization complete.
+
+======================================================================
+STEP B — Feature engineering (data_1)
+======================================================================
+[INFO] Feature engineering complete. Shape: (23, 47)
+[INFO] Distribution de la cible ordinale (target_nb_I) :
+    nb_I=0  (DDDD)  ->  5 echantillon(s)
+    nb_I=2  (IIDD)  ->  1 echantillon(s)
+    nb_I=3  (IIID)  ->  1 echantillon(s)
+    nb_I=4  (IIII)  ->  16 echantillon(s)
+
+======================================================================
+STEP C — Building feature matrix and target
+======================================================================
+[INFO] Dataset : data_1  |  23 samples  |  44 features  |  5 classes ordinales
+
+======================================================================
+STEP D — Running validation for data_1
+======================================================================
+[INFO] CPU cores available: 12  |  N_JOBS configured: -2
+[INFO] Reading real best metrics from: C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\results\metal_only\excel\data_1_results_20260709_121748.xlsx
+[INFO] Best real QWK (reference, from saved report)      : 0.959
+[INFO] (secondary) accuracy/MAE/acc±1 of that same combo : 86.96%  |  0.22  |  91.3%
+
+--- PERMUTATION TEST (data_1) ---
+[INFO] Resuming permutation test from checkpoint: 30 permutations already done.
+  n_jobs effectif = 11 (sur 12 coeurs dispo)
+  30 permutations deja calculees, 70 restantes.
+  Debut : 2026-07-13 14:40:59  |  batch_size=10  |  n_jobs=-2
