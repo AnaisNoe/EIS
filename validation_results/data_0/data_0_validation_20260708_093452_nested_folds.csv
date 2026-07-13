@@ -1,0 +1,24 @@
+﻿fold,sample_id,y_true,y_pred,correct,model,n_features,features,inner_loocv_accuracy
+1,001_2021-11-08,D,I,False,Logistic Regression (L2),3,Rct_std_24_to_48 | Rct_std_0_to_24 | CPEc_T_std_24_to_48,90.9090909090909
+2,002_2021-11-23,D,D,True,Linear SVM,4,Rc_std_24_to_48 | Rct_std_24_to_48 | R_0.1_EIS_std_24_to_48 | Tau_avg_0_to_24,95.45454545454545
+3,003_2021-12-16,D,I,False,Linear SVM,2,R_0.1_EIS_std_24_to_48 | Rc_avg_24_to_48,95.45454545454545
+4,004_2022-04-04,D,I,False,Ridge Classifier,3,Rct_std_24_to_48 | CPE_ct_P_avg_0_to_24 | CPEc_T_std_24_to_48,95.45454545454545
+5,005_2022-06-06,I,I,True,Linear SVM,4,Rs_avg_24_to_48 | CPE_ct_P_std_24_to_48 | R_0.1_EIS_std_24_to_48 | Tau_avg_0_to_24,100.0
+6,006_2022-06-20,I,D,False,Logistic Regression (L2),3,Rc_avg_24_to_48 | R_0.1_EIS_avg_24_to_48 | R_0.1_EIS_std_24_to_48,95.45454545454545
+7,007_2022-07-11,I,D,False,Linear SVM,4,Rc_avg_0_to_24 | Rct_std_24_to_48 | R_0.1_EIS_avg_24_to_48 | R_0.1_EIS_std_24_to_48,100.0
+8,008_2022-07-25,I,I,True,Linear SVM,4,Rct_std_24_to_48 | R_0.1_EIS_avg_24_to_48 | R_0.1_EIS_std_24_to_48 | Tau_avg_0_to_24,95.45454545454545
+9,009_2022-07-25-2,I,I,True,Linear SVM,4,Rct_std_24_to_48 | R_0.1_EIS_avg_24_to_48 | R_0.1_EIS_std_24_to_48 | Tau_avg_0_to_24,95.45454545454545
+10,010_2022-09-20,I,D,False,Linear SVM,3,Rs_avg_0_to_24 | Rct_std_24_to_48 | Rc_avg_24_to_48,90.9090909090909
+11,011_2022-10-10,I,I,True,Linear SVM,4,CPE_ct_P_std_24_to_48 | R_0.1_EIS_avg_24_to_48 | R_0.1_EIS_std_24_to_48 | Tau_avg_0_to_24,95.45454545454545
+12,012_2022-10-10-2,I,I,True,Linear SVM,3,Rct_std_24_to_48 | CPE_ct_P_avg_0_to_24 | CPEc_T_std_24_to_48,90.9090909090909
+13,013_2022-10-10-3,I,I,True,Linear SVM,3,Rct_std_24_to_48 | CPE_ct_P_avg_0_to_24 | CPEc_T_std_24_to_48,90.9090909090909
+14,014_2022-10-10-4,I,I,True,Linear SVM,4,CPE_ct_P_std_24_to_48 | R_0.1_EIS_avg_24_to_48 | R_0.1_EIS_std_24_to_48 | Tau_avg_0_to_24,95.45454545454545
+15,015_2023-10-09,D,I,False,Ridge Classifier,3,Rct_std_24_to_48 | CPE_ct_P_avg_0_to_24 | CPEc_T_avg_24_to_48,95.45454545454545
+16,016_2023-10-23,I,I,True,Linear SVM,4,Rc_avg_0_to_24 | Rc_std_24_to_48 | Rct_std_24_to_48 | R_0.1_EIS_std_24_to_48,95.45454545454545
+17,017_2023-10-30,D,I,False,Ridge Classifier,2,Rct_std_24_to_48 | CPE_ct_P_avg_0_to_24,90.9090909090909
+18,018_2024-01-08,I,I,True,Linear SVM,4,Rc_avg_0_to_24 | Rc_std_24_to_48 | Rct_std_24_to_48 | R_0.1_EIS_std_24_to_48,100.0
+19,019_2024-01-08,I,I,True,Linear SVM,4,Rc_avg_0_to_24 | Rc_std_24_to_48 | Rct_std_24_to_48 | R_0.1_EIS_std_24_to_48,95.45454545454545
+20,020_2024-01-29,I,I,True,Linear SVM,3,Rct_std_24_to_48 | Rc_avg_0_to_24 | R_0.1_EIS_std_24_to_48,95.45454545454545
+21,021_2524-02-12,D,D,True,Logistic Regression (L2),3,CPE_ct_P_avg_0_to_24 | CPEc_T_std_24_to_48 | Rct_std_24_to_48,90.9090909090909
+22,022_2024-02-05,I,I,True,Linear SVM,4,Rc_avg_0_to_24 | CPE_ct_P_std_24_to_48 | R_0.1_EIS_std_24_to_48 | Tau_avg_0_to_24,95.45454545454545
+23,023_2023-11-06,I,I,True,Linear SVM,4,Rc_std_24_to_48 | Rct_std_24_to_48 | R_0.1_EIS_std_24_to_48 | Tau_avg_0_to_24,95.45454545454545

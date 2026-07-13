@@ -1,0 +1,28 @@
+[INFO] Dataset tag        : data_2_2
+[INFO] Input CSV          : ./data/EIS_metal_concatenated_data.csv
+[INFO] Results search dir : ./results/metal_only/data_2_2_results
+[INFO] Output dir         : ./validation_results/data_2_2
+[INFO] Checkpoint dir     : ./validation_results/checkpoints
+[INFO] Log file           : validation_results\data_2_2\data_2_2_validation_20260707_121032.txt
+
+======================================================================
+STEP A — Loading raw dataset
+======================================================================
+[INFO] Raw shape: (23, 441)
+[INFO] Standardizing decimal separators across the entire dataset...
+[INFO] Sanitization complete.
+
+======================================================================
+STEP B — Feature engineering (data_2_2)
+======================================================================
+[INFO] Feature engineering complete. Shape: (23, 64)
+
+======================================================================
+STEP C — Building feature matrix and target
+======================================================================
+[INFO] Dataset : data_2_2  |  23 samples  |  62 features
+
+======================================================================
+STEP D — Running validation for data_2_2
+======================================================================
+[INFO] CPU cores available: 12  |  N_JOBS configured: -2

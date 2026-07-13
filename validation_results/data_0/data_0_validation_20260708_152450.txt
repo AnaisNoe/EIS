@@ -1,0 +1,29 @@
+[INFO] Dataset tag        : data_0
+[INFO] Input CSV          : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\data\EIS_metal_concatenated_data.csv
+[INFO] Results search dir : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\results\metal_only\excel
+[INFO] Output dir         : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\validation_results\data_0
+[INFO] Checkpoint dir     : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\validation_results\checkpoints
+[INFO] Log file           : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\validation_results\data_0\data_0_validation_20260708_152450.txt
+
+======================================================================
+STEP A — Loading raw dataset
+======================================================================
+[INFO] Raw shape: (23, 441)
+[INFO] Standardizing decimal separators across the entire dataset...
+[INFO] Sanitization complete.
+
+======================================================================
+STEP B — Feature engineering (data_0)
+======================================================================
+[INFO] Feature engineering complete. Shape: (23, 46)
+
+======================================================================
+STEP C — Building feature matrix and target
+======================================================================
+[INFO] Dataset : data_0  |  23 samples  |  44 features
+
+======================================================================
+STEP D — Running validation for data_0
+======================================================================
+[INFO] CPU cores available: 12  |  N_JOBS configured: -2
+[INFO] Reading real best metrics from: C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\results\metal_only\excel\data_0_results_20260708_142509.xlsx

@@ -1,6 +1,6 @@
 """
 ================================================================================
-VALIDATION PIPELINE — data_2_2 (target: target_Type_t96)
+VALIDATION PIPELINE — data_0 (target: target_Type_t96)
 Standalone script version (run from a terminal, NOT inside a Jupyter cell).
 
 Why a standalone script:
@@ -19,8 +19,8 @@ explosion that crashes natively. Do not move the heavy code back to module
 level.
 
 How to run:
-    python validate_data_2_2.py > run_log.txt 2>&1
-  (or just `python validate_data_2_2.py`, the script also writes its own
+    python validate_data_0.py > run_log.txt 2>&1
+  (or just `python validate_data_0.py`, the script also writes its own
   timestamped log file under OUTPUT_DIR regardless of shell redirection)
 
 Everything you are likely to need to change (paths, dataset tag, run
@@ -63,6 +63,7 @@ from sklearn.preprocessing import StandardScaler, LabelEncoder
 from sklearn.feature_selection import mutual_info_classif, f_classif
 from sklearn.linear_model import LogisticRegression, RidgeClassifier
 from sklearn.model_selection import LeaveOneOut
+from sklearn.metrics import matthews_corrcoef
 from sklearn.svm import LinearSVC
 
 # Silence everything, including the noisy sklearn>=1.8 FutureWarning about the
@@ -75,23 +76,28 @@ warnings.filterwarnings("ignore")
 # CONFIGURATION — EDIT PATHS AND PARAMETERS HERE
 # ==============================================================================
 
+# Ancre tous les chemins relatifs sur l'emplacement de CE fichier plutôt que sur
+# le cwd du process (VS Code "Run Python File", terminal, notebook... peuvent
+# tous avoir un cwd différent, ce qui casse les chemins "../..." classiques).
+SCRIPT_DIR = Path(__file__).resolve().parent
+
 # ---- INPUT ----
-INPUT_CSV_PATH = "./data/EIS_metal_concatenated_data.csv"   # raw concatenated dataset
+INPUT_CSV_PATH = str(SCRIPT_DIR / "../data/EIS_metal_concatenated_data.csv")   # raw concatenated dataset
 
 # ---- Dataset identity ----
-DATASET_TAG = "data_2_2"
+DATASET_TAG = "data_0"
 TARGET_COL  = "target_Type_t96"
 
 # ---- Where to find the already-saved *_results_*.xlsx report ----
 # (used to read the "real" best accuracy from the full exhaustive/beam search,
 #  which the permutation test / nested CV compare against)
-RESULTS_SEARCH_DIR = "./results/metal_only/excel"
+RESULTS_SEARCH_DIR = str(SCRIPT_DIR / "../results/metal_only/excel")     # je sors du dossier excel pour avoir les nouveaux fichiers de resultats
 
 # ---- Where to write validation outputs (txt log, csv, xlsx) ----
-OUTPUT_DIR = "./validation_results/data_2_2"
+OUTPUT_DIR = str(SCRIPT_DIR / "../validation_results/data_0")
 
 # ---- Where to write/read checkpoint files (resume after crash/interrupt) ----
-CHECKPOINT_DIR = "./validation_results/checkpoints"
+CHECKPOINT_DIR = str(SCRIPT_DIR / "../validation_results/checkpoints")
 
 # ---- Prescreening / search parameters (reduced versions used for validation) ----
 PERM_PRESCREENING_TOP_N = 10
@@ -174,9 +180,18 @@ def prescreen_features(X_imp, y_arr, task, top_n, use_lasso, random_state=42):
     return list(dict.fromkeys(mi_anova_idx + [i for i in lasso_idx if i not in mi_anova_idx]))
 
 
-def loocv_accuracy(X_imp, y_arr, feature_idx, model, task, valid_vals=None):
+def loocv_metrics(X_imp, y_arr, feature_idx, model, task, valid_vals=None):
+    """Runs LOOCV for one feature combo and returns both MCC and accuracy.
+
+    MCC (Matthews Correlation Coefficient) is the ranking criterion used
+    everywhere below (see _score_key) — it's the most robust single summary
+    for imbalanced binary classification, since it uses all four confusion-
+    matrix cells at once instead of just the diagonal like accuracy does.
+    Accuracy is still computed and reported alongside for interpretability,
+    but it never drives any selection decision.
+    """
     X = X_imp[:, feature_idx]
-    correct, n = 0, len(y_arr)
+    y_true_all, y_pred_all = [], []
     for train_idx, test_idx in LeaveOneOut().split(X):
         X_tr, X_te = X[train_idx], X[test_idx]
         y_tr, y_te = y_arr[train_idx], y_arr[test_idx]
@@ -188,32 +203,48 @@ def loocv_accuracy(X_imp, y_arr, feature_idx, model, task, valid_vals=None):
         pred = m.predict(X_te_s)[0]
         if task == "ordinal_regression":
             pred = min(valid_vals, key=lambda v: abs(v - pred))
-        correct += (pred == y_te[0])
-    return correct / n * 100
+        y_true_all.append(y_te[0])
+        y_pred_all.append(pred)
+
+    accuracy = sum(p == t for p, t in zip(y_pred_all, y_true_all)) / len(y_arr) * 100
+    if task == "classification":
+        mcc = matthews_corrcoef(y_true_all, y_pred_all)
+    else:
+        # MCC is not defined for regression targets; ordinal_regression combos
+        # fall back to accuracy as their ranking criterion (see _score_key).
+        mcc = np.nan
+    return {"mcc": mcc, "accuracy": accuracy}
 
 
-def full_search_best_accuracy(X_imp, y_arr, models_dict, task, valid_vals,
-                               presc_top_n, use_lasso, beam_width, n_max, random_state=42):
+def _score_key(metrics, task):
+    """Single ranking value used for every 'best combo' comparison below.
+    Classification -> MCC. Ordinal regression -> accuracy (MCC undefined)."""
+    return metrics["accuracy"] if task == "ordinal_regression" else metrics["mcc"]
+
+
+def full_search_best_metrics(X_imp, y_arr, models_dict, task, valid_vals,
+                              presc_top_n, use_lasso, beam_width, n_max, random_state=42):
     selected_idx = prescreen_features(X_imp, y_arr, task, presc_top_n, use_lasso, random_state)
     if len(selected_idx) < 2:
-        return 0.0
+        return {"mcc": 0.0, "accuracy": 0.0}
 
-    best_acc = 0.0
+    best = {"mcc": -np.inf, "accuracy": 0.0}
     n3_by_model = {}
 
     for model in models_dict.values():
         for combo in combinations(selected_idx, 2):
-            acc = loocv_accuracy(X_imp, y_arr, list(combo), model, task, valid_vals)
-            best_acc = max(best_acc, acc)
+            m = loocv_metrics(X_imp, y_arr, list(combo), model, task, valid_vals)
+            if _score_key(m, task) > _score_key(best, task):
+                best = m
 
     if len(selected_idx) >= 3:
         for name, model in models_dict.items():
-            scored = [(loocv_accuracy(X_imp, y_arr, list(c), model, task, valid_vals), set(c))
+            scored = [(loocv_metrics(X_imp, y_arr, list(c), model, task, valid_vals), set(c))
                       for c in combinations(selected_idx, 3)]
-            scored.sort(key=lambda x: x[0], reverse=True)
+            scored.sort(key=lambda x: _score_key(x[0], task), reverse=True)
             n3_by_model[name] = scored
-            if scored:
-                best_acc = max(best_acc, scored[0][0])
+            if scored and _score_key(scored[0][0], task) > _score_key(best, task):
+                best = scored[0][0]
 
     if n_max >= 4 and len(selected_idx) >= 3:
         for name, model in models_dict.items():
@@ -225,20 +256,21 @@ def full_search_best_accuracy(X_imp, y_arr, models_dict, task, valid_vals,
                         if idx not in cur:
                             key = frozenset(cur | {idx})
                             candidates.setdefault(key, tuple(sorted(key)))
-                scored = [(loocv_accuracy(X_imp, y_arr, list(c), model, task, valid_vals), set(c))
+                scored = [(loocv_metrics(X_imp, y_arr, list(c), model, task, valid_vals), set(c))
                           for c in candidates.values()]
                 if scored:
-                    scored.sort(key=lambda x: x[0], reverse=True)
-                    best_acc = max(best_acc, scored[0][0])
+                    scored.sort(key=lambda x: _score_key(x[0], task), reverse=True)
+                    if _score_key(scored[0][0], task) > _score_key(best, task):
+                        best = scored[0][0]
                     beam = [s for _, s in scored[:beam_width]]
-    return best_acc
+    return best
 
 
 def _permutation_job(i, X_imp, y_arr, models_dict, task, valid_vals,
                       presc_top_n, use_lasso, beam_width, n_max, random_state):
     rng = np.random.default_rng(random_state + i)
     y_perm = rng.permutation(y_arr)
-    return full_search_best_accuracy(
+    return full_search_best_metrics(
         X_imp, y_perm, models_dict, task, valid_vals,
         presc_top_n, use_lasso, beam_width, n_max, random_state=random_state + i,
     )
@@ -252,9 +284,10 @@ def _fold_job(fold_num, train_idx, test_idx, X_imp, y_arr, models_dict, task, va
     selected_idx = prescreen_features(X_train, y_train, task, presc_top_n, use_lasso, random_state)
     if len(selected_idx) < 2:
         return {"fold": fold_num, "y_true": y_test[0], "y_pred": None,
-                "model": None, "combo": None, "inner_acc": None}
+                "model": None, "combo": None, "inner_mcc": None, "inner_accuracy": None}
 
-    best_acc_in, best_combo, best_model_name = -1, None, None
+    best = {"mcc": -np.inf, "accuracy": 0.0}
+    best_combo, best_model_name = None, None
     n3_by_model = {}
 
     for size in (2, 3):
@@ -263,12 +296,12 @@ def _fold_job(fold_num, train_idx, test_idx, X_imp, y_arr, models_dict, task, va
         for name, model in models_dict.items():
             scored = []
             for combo in combinations(selected_idx, size):
-                acc = loocv_accuracy(X_train, y_train, list(combo), model, task, valid_vals)
-                scored.append((acc, combo))
-                if acc > best_acc_in:
-                    best_acc_in, best_combo, best_model_name = acc, combo, name
+                m = loocv_metrics(X_train, y_train, list(combo), model, task, valid_vals)
+                scored.append((m, combo))
+                if _score_key(m, task) > _score_key(best, task):
+                    best, best_combo, best_model_name = m, combo, name
             if size == 3:
-                scored.sort(key=lambda x: x[0], reverse=True)
+                scored.sort(key=lambda x: _score_key(x[0], task), reverse=True)
                 n3_by_model[name] = scored
 
     if n_max >= 4 and len(selected_idx) >= 3:
@@ -283,11 +316,11 @@ def _fold_job(fold_num, train_idx, test_idx, X_imp, y_arr, models_dict, task, va
                             candidates.setdefault(key, tuple(sorted(key)))
                 scored = []
                 for combo in candidates.values():
-                    acc = loocv_accuracy(X_train, y_train, list(combo), model, task, valid_vals)
-                    scored.append((acc, combo))
-                    if acc > best_acc_in:
-                        best_acc_in, best_combo, best_model_name = acc, combo, name
-                scored.sort(key=lambda x: x[0], reverse=True)
+                    m = loocv_metrics(X_train, y_train, list(combo), model, task, valid_vals)
+                    scored.append((m, combo))
+                    if _score_key(m, task) > _score_key(best, task):
+                        best, best_combo, best_model_name = m, combo, name
+                scored.sort(key=lambda x: _score_key(x[0], task), reverse=True)
                 beam = [set(c) for _, c in scored[:beam_width]]
 
     model_final = clone(models_dict[best_model_name])
@@ -300,13 +333,14 @@ def _fold_job(fold_num, train_idx, test_idx, X_imp, y_arr, models_dict, task, va
         pred = min(valid_vals, key=lambda v: abs(v - pred))
 
     return {"fold": fold_num, "y_true": y_test[0], "y_pred": pred,
-            "model": best_model_name, "combo": best_combo, "inner_acc": best_acc_in}
+            "model": best_model_name, "combo": best_combo,
+            "inner_mcc": best["mcc"], "inner_accuracy": best["accuracy"]}
 
 
 SOURCE_RE = re.compile(r"^(data_\d+(?:_\d+)?)(_ordinal)?_results")
 
 
-def load_real_best_accuracy(dataset_tag, search_dir):
+def load_real_best_metrics(dataset_tag, search_dir):
     candidates = glob.glob(str(Path(search_dir) / "**" / "*_results_*.xlsx"), recursive=True)
     matches = []
     for path in candidates:
@@ -319,15 +353,26 @@ def load_real_best_accuracy(dataset_tag, search_dir):
             f"Set RESULTS_SEARCH_DIR to the folder containing your *_results_*.xlsx files."
         )
     latest = max(matches, key=lambda p: Path(p).stat().st_mtime)
-    print(f"[INFO] Reading best accuracy from: {latest}")
+    print(f"[INFO] Reading real best metrics from: {latest}")
     xls = pd.ExcelFile(latest)
-    best = 0.0
+    best_row = None
     for sheet in xls.sheet_names:
         if re.fullmatch(r"N=\d+", sheet):
             df = pd.read_excel(xls, sheet_name=sheet)
-            if "accuracy" in df.columns and len(df):
-                best = max(best, df["accuracy"].max())
-    return best
+            if not len(df):
+                continue
+            if "mcc" not in df.columns:
+                raise KeyError(
+                    f"Sheet '{sheet}' in '{latest}' has no 'mcc' column. This results file was "
+                    f"likely produced before the MCC-based ranking was added to the pipeline — "
+                    f"rerun pipeline_data_0.py to regenerate it before validating."
+                )
+            row = df.loc[df["mcc"].idxmax()]
+            if best_row is None or row["mcc"] > best_row["mcc"]:
+                best_row = row
+    if best_row is None:
+        raise ValueError(f"No 'N=k' sheet with data found in '{latest}'.")
+    return {"mcc": float(best_row["mcc"]), "accuracy": float(best_row["accuracy"])}
 
 
 # ==============================================================================
@@ -348,10 +393,10 @@ def _save_perm_checkpoint(done_dict):
         pickle.dump(done_dict, f)
 
 
-def permutation_test_checkpointed(X_imp, y_arr, models_dict, task, valid_vals, real_best_acc,
+def permutation_test_checkpointed(X_imp, y_arr, models_dict, task, valid_vals, real_best_mcc,
                                    n_permutations, presc_top_n, use_lasso, beam_width, n_max,
                                    random_state=42, n_jobs=N_JOBS, batch_size=CHECKPOINT_BATCH_SIZE):
-    done = _load_perm_checkpoint()  # {perm_index: accuracy}
+    done = _load_perm_checkpoint()  # {perm_index: {"mcc": ..., "accuracy": ...}}
     remaining = [i for i in range(n_permutations) if i not in done]
 
     n_workers = effective_n_jobs(n_jobs)
@@ -372,8 +417,8 @@ def permutation_test_checkpointed(X_imp, y_arr, models_dict, task, valid_vals, r
             )
             for i in batch_indices
         )
-        for i, acc in zip(batch_indices, batch_results):
-            done[i] = acc
+        for i, metrics in zip(batch_indices, batch_results):
+            done[i] = metrics
         _save_perm_checkpoint(done)
 
         dt_batch = time.time() - t_batch
@@ -388,14 +433,18 @@ def permutation_test_checkpointed(X_imp, y_arr, models_dict, task, valid_vals, r
     duration = time.strftime("%H:%M:%S", time.gmtime(t_end - t_start))
     print(f"  Fin   : {fmt_time(t_end)}  |  Duree totale (cette execution) : {duration}")
 
-    null_accs = np.array([done[i] for i in range(n_permutations)])
-    p_value = (np.sum(null_accs >= real_best_acc) + 1) / (n_permutations + 1)
+    null_mccs = np.array([done[i]["mcc"] for i in range(n_permutations)])
+    null_accs = np.array([done[i]["accuracy"] for i in range(n_permutations)])
+    # Ranking criterion = MCC (see loocv_metrics / _score_key): the p-value tests
+    # whether the real best MCC beats what label-shuffling alone can achieve.
+    p_value = (np.sum(null_mccs >= real_best_mcc) + 1) / (n_permutations + 1)
 
-    print(f"\nReal accuracy (from saved report)               : {real_best_acc:.2f}%")
-    print(f"Null accuracy - mean +/- std                     : {null_accs.mean():.2f}% +/- {null_accs.std():.2f}%")
-    print(f"Null accuracy - max over {n_permutations} permutations    : {null_accs.max():.2f}%")
+    print(f"\nReal MCC (from saved report)                     : {real_best_mcc:.3f}")
+    print(f"Null MCC - mean +/- std                          : {null_mccs.mean():.3f} +/- {null_mccs.std():.3f}")
+    print(f"Null MCC - max over {n_permutations} permutations           : {null_mccs.max():.3f}")
     print(f"p-value                                          : {p_value:.4f}")
-    return null_accs, p_value
+    print(f"(secondary) Null accuracy - mean +/- std         : {null_accs.mean():.2f}% +/- {null_accs.std():.2f}%")
+    return null_mccs, null_accs, p_value
 
 
 # ==============================================================================
@@ -457,7 +506,7 @@ def nested_cv_checkpointed(X_imp, y_arr, sample_ids_arr, models_dict, task, vali
                 status = "OK" if r["y_pred"] == r["y_true"] else "FAIL"
                 print(f"    Fold {fold_num:02d}/{n_folds}  sample={sample_ids_arr[fold_num-1]}  "
                       f"y_true={r['y_true']}  y_pred={r['y_pred']}  [{status}]  model={r['model']}  "
-                      f"inner_acc={r['inner_acc']:.1f}%")
+                      f"inner_mcc={r['inner_mcc']:.3f}  inner_acc={r['inner_accuracy']:.1f}%")
 
     t_end = time.time()
     duration = time.strftime("%H:%M:%S", time.gmtime(t_end - t_start))
@@ -469,21 +518,24 @@ def nested_cv_checkpointed(X_imp, y_arr, sample_ids_arr, models_dict, task, vali
         y_true_all.append(r["y_true"])
         y_pred_all.append(r["y_pred"])
         if r["y_pred"] is not None:
-            chosen.append((r["model"], r["combo"], r["inner_acc"]))
+            chosen.append((r["model"], r["combo"], r["inner_mcc"], r["inner_accuracy"]))
 
     valid = [(p, t) for p, t in zip(y_pred_all, y_true_all) if p is not None]
+    valid_preds = [p for p, t in valid]
+    valid_trues = [t for p, t in valid]
     nested_acc = sum(p == t for p, t in valid) / len(valid) * 100
-    print(f"\n=== Nested CV accuracy (unbiased estimate): {nested_acc:.2f}% ===")
-    return nested_acc, y_true_all, y_pred_all, chosen
+    nested_mcc = matthews_corrcoef(valid_trues, valid_preds) if task == "classification" else np.nan
+    print(f"\n=== Nested CV (unbiased estimate) — MCC: {nested_mcc:.3f}  |  Accuracy: {nested_acc:.2f}% ===")
+    return nested_mcc, nested_acc, y_true_all, y_pred_all, chosen
 
 
 def build_fold_table(y_true_all, y_pred_all, sample_ids_arr, chosen, all_features):
     rows = []
     fold = 0
     for y_true, y_pred in zip(y_true_all, y_pred_all):
-        model_name, combo, inner_acc = (None, None, None)
+        model_name, combo, inner_mcc, inner_acc = (None, None, None, None)
         if y_pred is not None and fold < len(chosen):
-            model_name, combo, inner_acc = chosen[fold]
+            model_name, combo, inner_mcc, inner_acc = chosen[fold]
         rows.append({
             "fold": fold + 1,
             "sample_id": sample_ids_arr[fold] if fold < len(sample_ids_arr) else None,
@@ -493,14 +545,16 @@ def build_fold_table(y_true_all, y_pred_all, sample_ids_arr, chosen, all_feature
             "model": model_name,
             "n_features": len(combo) if combo else None,
             "features": " | ".join(all_features[i] for i in combo) if combo else None,
+            "inner_loocv_mcc": inner_mcc,
             "inner_loocv_accuracy": inner_acc,
         })
         fold += 1
     return pd.DataFrame(rows)
 
 
-def build_data_2_2_features(df_working, target_col):
-    """Feature engineering specific to data_2_2 (t0-t45 aggregates + 48h aggregates)."""
+def build_data_0_features(df_working, target_col):
+    """Feature engineering specific to data_0 (t0-t48 aggregates, 0_to_24 / 24_to_48 windows only).
+    The 24_to_48 window runs from t24_1 up to and including t48_0."""
     column_pattern = re.compile(r"^(.*)_t(\d+)(?:_(\d+))?$")
 
     # --- Tau computation ---
@@ -519,7 +573,7 @@ def build_data_2_2_features(df_working, target_col):
     def get_time_slice(hour, index):
         if hour < 24 or (hour == 24 and index == 0):
             return "0_to_24"
-        elif (hour == 24 and index == 1) or (24 < hour < 48):
+        elif (hour == 24 and index == 1) or (24 < hour <= 48):
             return "24_to_48"
         return None
 
@@ -591,76 +645,16 @@ def build_data_2_2_features(df_working, target_col):
     aggregated_df = pd.DataFrame(aggregated_features, index=df_working.index)
     non_temporal_cols = [c for c in df_working.columns if not column_pattern.search(c) and "Type" not in c]
     df_final = pd.concat([df_working[non_temporal_cols], aggregated_df], axis=1)
-    data_2_2 = df_final.copy()
-
-    # --- Features over 48h period (t0-t45) ---
-    TIME_SLICES_48H = ["0_to_48"]
-    EXCLUDED_BASES_48H = {"NaCl", "Type", "Rs"}
-
-    def get_time_slice_48h(hour, index):
-        if hour < 48:
-            return "0_to_48"
-        return None
-
-    grouped_columns_48h = defaultdict(list)
-    ordered_columns_48h = defaultdict(list)
-
-    for col in df_working.columns:
-        if col == "Sample_nb":
-            continue
-        match = column_pattern.search(col)
-        if match:
-            base_name = match.group(1)
-            if base_name in EXCLUDED_BASES_48H or "Type" in base_name:
-                continue
-            hour = int(match.group(2))
-            index = int(match.group(3)) if match.group(3) else 0
-            ts = get_time_slice_48h(hour, index)
-            if ts is None:
-                continue
-            grouped_columns_48h[(base_name, ts)].append(col)
-            ordered_columns_48h[(base_name, ts)].append((hour, index, col))
-
-    for key in ordered_columns_48h:
-        ordered_columns_48h[key].sort(key=lambda x: (x[0], x[1]))
-
-    aggregated_features_48h = {}
-    for (base_name, time_slice), cols in grouped_columns_48h.items():
-        numeric_subset = df_working[cols].apply(pd.to_numeric, errors="coerce")
-        aggregated_features_48h[f"{base_name}_avg_{time_slice}"] = numeric_subset.mean(axis=1)
-        aggregated_features_48h[f"{base_name}_std_{time_slice}"] = numeric_subset.std(axis=1)
-
-    def get_first_col_48h(base_name, ts):
-        entries = ordered_columns_48h.get((base_name, ts))
-        return entries[0][2] if entries else None
-
-    def get_last_col_48h(base_name, ts):
-        entries = ordered_columns_48h.get((base_name, ts))
-        return entries[-1][2] if entries else None
-
-    eligible_bases_48h = {base_name for (base_name, _) in grouped_columns_48h if base_name in DELTA_BASES}
-
-    for base_name in eligible_bases_48h:
-        for i, ts in enumerate(TIME_SLICES_48H):
-            if (base_name, ts) not in grouped_columns_48h:
-                continue
-            first_col = get_first_col_48h(base_name, ts)
-            last_col = get_last_col_48h(base_name, ts)
-            if first_col and last_col and first_col != last_col:
-                aggregated_features_48h[f"{base_name}_delta_intra_{ts}"] = (
-                    df_working[last_col] - df_working[first_col]
-                )
-
-    data_2_2 = pd.concat([data_2_2, pd.DataFrame(aggregated_features_48h, index=data_2_2.index)], axis=1)
+    data_0 = df_final.copy()
 
     # --- Target extraction: Type_t96 -> target_Type_t96 ---
     _raw_target_col = "Type_t96"
     if _raw_target_col in df_working.columns:
-        data_2_2[target_col] = df_working[_raw_target_col].astype("category")
+        data_0[target_col] = df_working[_raw_target_col].astype("category")
     else:
         raise RuntimeError(f"[ERROR] Target column '{_raw_target_col}' not found in df_working.")
 
-    return data_2_2
+    return data_0
 
 
 # ==============================================================================
@@ -726,17 +720,17 @@ def main():
         print("[INFO] Sanitization complete.")
 
         # ----------------------------------------------------------------
-        # STEP B — FEATURE ENGINEERING (data_2_2 specific)
+        # STEP B — FEATURE ENGINEERING (data_0 specific)
         # ----------------------------------------------------------------
         print("\n" + "=" * 70)
-        print("STEP B — Feature engineering (data_2_2)")
+        print("STEP B — Feature engineering (data_0)")
         print("=" * 70)
 
-        data_2_2 = data.copy()
+        data_0 = data.copy()
         type_vars = [col for col in data.columns if "Type" in col]
-        data_2_2[type_vars] = data_2_2[type_vars].astype("category")
+        data_0[type_vars] = data_0[type_vars].astype("category")
 
-        df_working = data_2_2.copy()
+        df_working = data_0.copy()
         for col in df_working.columns:
             if col == "Sample_nb" or "Type" in col:
                 continue
@@ -745,8 +739,8 @@ def main():
                     df_working[col].astype(str).str.replace(",", "."), errors="coerce"
                 )
 
-        data_2_2 = build_data_2_2_features(df_working, TARGET_COL)
-        print(f"[INFO] Feature engineering complete. Shape: {data_2_2.shape}")
+        data_0 = build_data_0_features(df_working, TARGET_COL)
+        print(f"[INFO] Feature engineering complete. Shape: {data_0.shape}")
 
         # ----------------------------------------------------------------
         # STEP C — BUILD X / y / FEATURE MATRIX
@@ -755,14 +749,14 @@ def main():
         print("STEP C — Building feature matrix and target")
         print("=" * 70)
 
-        y = data_2_2[TARGET_COL].values
-        sample_ids = data_2_2["Sample_nb"].values
+        y = data_0[TARGET_COL].values
+        sample_ids = data_0["Sample_nb"].values
 
-        cols_to_onehot = [col for col in data_2_2.columns if ("Type" in col and col != TARGET_COL)]
-        if "setup" in data_2_2.columns:
+        cols_to_onehot = [col for col in data_0.columns if ("Type" in col and col != TARGET_COL)]
+        if "setup" in data_0.columns:
             cols_to_onehot.append("setup")
 
-        df_features = data_2_2.drop(columns=[TARGET_COL]).copy()
+        df_features = data_0.drop(columns=[TARGET_COL]).copy()
         if "Sample_nb" in df_features.columns:
             df_features = df_features.drop(columns=["Sample_nb"])
 
@@ -807,13 +801,14 @@ def main():
         print("=" * 70)
         print(f"[INFO] CPU cores available: {os.cpu_count()}  |  N_JOBS configured: {N_JOBS}")
 
-        real_best_acc = load_real_best_accuracy(DATASET_TAG, RESULTS_SEARCH_DIR)
-        print(f"[INFO] Best real accuracy (reference, from saved report): {real_best_acc:.2f}%")
+        real_best = load_real_best_metrics(DATASET_TAG, RESULTS_SEARCH_DIR)
+        print(f"[INFO] Best real MCC (reference, from saved report)      : {real_best['mcc']:.3f}")
+        print(f"[INFO] (secondary) accuracy of that same combo           : {real_best['accuracy']:.2f}%")
 
         if RUN_PERMUTATIONS:
             print(f"\n--- PERMUTATION TEST ({DATASET_TAG}) ---")
-            null_accs, p_value = permutation_test_checkpointed(
-                X_imputed, y, models, TASK, VALID_VALS, real_best_acc,
+            null_mccs, null_accs, p_value = permutation_test_checkpointed(
+                X_imputed, y, models, TASK, VALID_VALS, real_best["mcc"],
                 n_permutations=N_PERMUTATIONS,
                 presc_top_n=PERM_PRESCREENING_TOP_N, use_lasso=LASSO_PRESCREENING,
                 beam_width=PERM_BEAM_WIDTH, n_max=PERM_N_MAX, random_state=RANDOM_STATE,
@@ -821,11 +816,12 @@ def main():
             )
         else:
             print(f"\n--- PERMUTATION TEST ({DATASET_TAG}) --- [DISABLED]")
+            null_mccs = np.array([])
             null_accs = np.array([])
             p_value = np.nan
 
         print(f"\n--- NESTED CROSS-VALIDATION ({DATASET_TAG}) ---")
-        nested_acc, y_true_all, y_pred_all, chosen = nested_cv_checkpointed(
+        nested_mcc, nested_acc, y_true_all, y_pred_all, chosen = nested_cv_checkpointed(
             X_imputed, y, sample_ids, models, TASK, VALID_VALS,
             presc_top_n=PERM_PRESCREENING_TOP_N, use_lasso=LASSO_PRESCREENING,
             beam_width=PERM_BEAM_WIDTH, n_max=PERM_N_MAX, random_state=RANDOM_STATE,
@@ -833,31 +829,41 @@ def main():
         )
 
         print(f"\n{'=' * 60}\nSUMMARY - {DATASET_TAG}\n{'=' * 60}")
-        print(f"Real accuracy (from saved report)                 : {real_best_acc:.2f}%")
-        if len(null_accs) > 0:
-            print(f"Null accuracy mean (label shuffling)               : {null_accs.mean():.2f}%  (p={p_value:.4f})")
+        print(f"Real MCC (from saved report)                       : {real_best['mcc']:.3f}")
+        if len(null_mccs) > 0:
+            print(f"Null MCC mean (label shuffling)                    : {null_mccs.mean():.3f}  (p={p_value:.4f})")
         else:
-            print(f"Null accuracy mean (label shuffling)               : [not computed]")
-        print(f"Nested CV accuracy (unbiased estimate)             : {nested_acc:.2f}%")
-        print(f"Gap real vs nested CV (estimated selection bias)   : {real_best_acc - nested_acc:.2f} points")
+            print(f"Null MCC mean (label shuffling)                    : [not computed]")
+        print(f"Nested CV MCC (unbiased estimate)                  : {nested_mcc:.3f}")
+        print(f"Gap real vs nested CV (estimated selection bias)   : {real_best['mcc'] - nested_mcc:.3f} MCC points")
+        print(f"(secondary) Real accuracy                          : {real_best['accuracy']:.2f}%")
+        print(f"(secondary) Nested CV accuracy                     : {nested_acc:.2f}%")
+        print(f"(secondary) Gap real vs nested CV (accuracy)       : {real_best['accuracy'] - nested_acc:.2f} points")
 
         # ----------------------------------------------------------------
         # STEP E — BUILD TABLES AND SAVE CSV / EXCEL
         # ----------------------------------------------------------------
         folds_df = build_fold_table(y_true_all, y_pred_all, sample_ids, chosen, all_features)
-        null_df = pd.DataFrame({"permutation_index": range(1, len(null_accs) + 1), "null_accuracy": null_accs})
+        null_df = pd.DataFrame({
+            "permutation_index": range(1, len(null_mccs) + 1),
+            "null_mcc": null_mccs,
+            "null_accuracy": null_accs,
+        })
 
         summary_df = pd.DataFrame([{
             "dataset": DATASET_TAG,
             "task": TASK,
             "n_samples": len(y),
-            "real_best_accuracy": real_best_acc,
-            "null_accuracy_mean": null_accs.mean() if len(null_accs) > 0 else np.nan,
-            "null_accuracy_std": null_accs.std() if len(null_accs) > 0 else np.nan,
-            "null_accuracy_max": null_accs.max() if len(null_accs) > 0 else np.nan,
+            "real_best_mcc": real_best["mcc"],
+            "real_best_accuracy": real_best["accuracy"],
+            "null_mcc_mean": null_mccs.mean() if len(null_mccs) > 0 else np.nan,
+            "null_mcc_std": null_mccs.std() if len(null_mccs) > 0 else np.nan,
+            "null_mcc_max": null_mccs.max() if len(null_mccs) > 0 else np.nan,
             "p_value": p_value,
+            "nested_cv_mcc": nested_mcc,
             "nested_cv_accuracy": nested_acc,
-            "selection_bias_gap": real_best_acc - nested_acc,
+            "selection_bias_gap_mcc": real_best["mcc"] - nested_mcc,
+            "selection_bias_gap_accuracy": real_best["accuracy"] - nested_acc,
             "n_permutations": N_PERMUTATIONS if RUN_PERMUTATIONS else 0,
         }])
 

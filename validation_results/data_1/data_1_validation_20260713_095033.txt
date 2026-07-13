@@ -1,0 +1,17 @@
+[INFO] Dataset tag        : data_1
+[INFO] Input CSV          : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\data\EIS_metal_concatenated_data.csv
+[INFO] Results search dir : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\results\metal_only\excel
+[INFO] Output dir         : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\validation_results\data_1
+[INFO] Checkpoint dir     : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\validation_results\checkpoints
+[INFO] Log file           : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\validation_results\data_1\data_1_validation_20260713_095033.txt
+
+======================================================================
+STEP A — Loading raw dataset
+======================================================================
+[INFO] Raw shape: (23, 441)
+[INFO] Standardizing decimal separators across the entire dataset...
+[INFO] Sanitization complete.
+
+======================================================================
+STEP B — Feature engineering (data_1)
+======================================================================
