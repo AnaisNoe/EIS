@@ -40,3 +40,4 @@ STEP D — Running validation for data_1
   n_jobs effectif = 11 (sur 12 coeurs dispo)
   30 permutations deja calculees, 70 restantes.
   Debut : 2026-07-13 14:40:59  |  batch_size=10  |  n_jobs=-2
+  [Checkpoint] 40/100 permutations sauvegardees (batch de 10 en 4121.4s)  |  ETA restante ~ 01:43:02
