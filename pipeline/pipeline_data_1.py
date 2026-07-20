@@ -1,6 +1,6 @@
 """
 ================================================================================
-CLAUDE STRATEGY — data_1 — FULL PIPELINE
+CLAUDE STRATEGY - data_1 - FULL PIPELINE
 - target: target_nb_I  (ordinal, 0..4)
 - construite a partir du vecteur (Type_t24, Type_t48, Type_t72, Type_t96),
   chaque coordonnee valant "I" (intact) ou "D" (degrade), avec la contrainte
@@ -47,6 +47,18 @@ How to run:
 Tout ce que tu es susceptible de modifier (chemins, tag du dataset,
 parametres de run, noms des colonnes Type brutes) est dans le bloc
 CONFIGURATION juste en dessous.
+
+nb_variables = 1  (Type - target tuple sur 4 périodes 96h)
+
+             --- Périodes 24h (×2 : 0-24, 24-48) ---
+             + 1*2   (NaCl : avg seulement)
+             + 8*2*2 (Rs, CPEc_T, CPEc_P, Rc, CPE_ct_T, CPE_ct_P, Rct, R_0.1_EIS : avg + std)
+             + 2*2   (Tau : avg + std)
+             + 3     (Rc  : delta_intra ×2 + delta_inter ×1)
+             + 3     (Tau : delta_intra ×2 + delta_inter ×1)
+            
+             = 1 + 2 + 32 + 4 + 3 + 3
+             = 45 features totales
 ================================================================================
 """
 
@@ -86,7 +98,7 @@ warnings.filterwarnings("ignore")
 
 
 # ==============================================================================
-# CONFIGURATION — EDIT PATHS AND PARAMETERS HERE
+# CONFIGURATION - EDIT PATHS AND PARAMETERS HERE
 # ==============================================================================
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -126,7 +138,7 @@ OUTPUT_NAME  = "data_1_results"
 DATASET_NAME = "data_1"
 
 # ==============================================================================
-# END OF CONFIGURATION — you shouldn't need to edit below this line
+# END OF CONFIGURATION - you shouldn't need to edit below this line
 # ==============================================================================
 
 
@@ -135,7 +147,7 @@ def fmt_time(ts):
 
 
 # ==============================================================================
-# ORDINAL MODEL — decomposition binaire cumulative (Frank & Hall, 2001)
+# ORDINAL MODEL - decomposition binaire cumulative (Frank & Hall, 2001)
 #   Pour nb_I in {0,...,N_CLASSES-1}, entraine N_CLASSES-1 classifieurs
 #   binaires "nb_I >= k" (k=1..N_CLASSES-1) avec le meme estimateur de base,
 #   et predit la somme des sorties binaires (valeur entiere dans
@@ -175,7 +187,7 @@ def decode_nb_I(nb_I, n_periods=4):
 
 
 # ==============================================================================
-# FEATURE ENGINEERING — data_1 specific
+# FEATURE ENGINEERING - data_1 specific
 #   Feature engineering strictement identique a data_0 (t0-t45 aggregates,
 #   0_to_24 / 24_to_48 windows, Rct/CPE_ct gardees, Tau = Rc x CPEc_T).
 #   Seule la construction de la cible change (cf. build_nb_I_target).
@@ -340,7 +352,7 @@ def build_nb_I_target(df_working, raw_type_cols=None, drop_invalid=None):
 
 
 # ==============================================================================
-# MAIN — everything with side effects (I/O, printing) lives here
+# MAIN - everything with side effects (I/O, printing) lives here
 # ==============================================================================
 
 def main():
@@ -393,10 +405,10 @@ def main():
 
     try:
         # ----------------------------------------------------------------
-        # STEP A — LOAD RAW DATA
+        # STEP A - LOAD RAW DATA
         # ----------------------------------------------------------------
         print("\n" + "=" * 70)
-        print("STEP A — Loading raw dataset")
+        print("STEP A - Loading raw dataset")
         print("=" * 70)
 
         data = pd.read_csv(INPUT_CSV_PATH, sep=";", header=0)
@@ -413,10 +425,10 @@ def main():
         print("[INFO] Sanitization complete.")
 
         # ----------------------------------------------------------------
-        # STEP B — FEATURE ENGINEERING (data_1 specific)
+        # STEP B - FEATURE ENGINEERING (data_1 specific)
         # ----------------------------------------------------------------
         print("\n" + "=" * 70)
-        print("STEP B — Feature engineering (data_1)")
+        print("STEP B - Feature engineering (data_1)")
         print("=" * 70)
 
         data_1 = data.copy()
@@ -450,10 +462,10 @@ def main():
         print(f"[INFO] Variables : {data_1.columns.tolist()}")
 
         # ----------------------------------------------------------------
-        # STEP C — BUILD X / y / FEATURE MATRIX
+        # STEP C - BUILD X / y / FEATURE MATRIX
         # ----------------------------------------------------------------
         print("\n" + "=" * 70)
-        print("STEP C — Building feature matrix and target")
+        print("STEP C - Building feature matrix and target")
         print("=" * 70)
 
         target_col = TARGET_COL
@@ -495,7 +507,7 @@ def main():
         print(f"[INFO] Dataset : {DATASET_TAG}  |  {len(y)} samples  |  {len(all_features)} features  |  {N_CLASSES} classes ordinales")
 
         # ----------------------------------------------------------------
-        # MODELS — chaque modele de base est enveloppe dans un
+        # MODELS - chaque modele de base est enveloppe dans un
         # OrdinalClassifier (decomposition binaire cumulative). Meme
         # harmonisation des solveurs que data_0/validate_data_0.py.
         # ----------------------------------------------------------------
@@ -601,7 +613,7 @@ def main():
                 print(f"  {count:3d}/{top_k * len(models)}  {all_features[idx]}")
 
         # ----------------------------------------------------------------
-        # STEP 1 — PRESCREENING (MI + ANOVA + Lasso, inchange : fonctionne
+        # STEP 1 - PRESCREENING (MI + ANOVA + Lasso, inchange : fonctionne
         # tel quel avec une cible multiclasse entiere 0..4)
         # ----------------------------------------------------------------
         print("\n" + "=" * 65)
@@ -654,7 +666,7 @@ def main():
             )
 
         # ----------------------------------------------------------------
-        # STEP 2 — EXHAUSTIVE N=2
+        # STEP 2 - EXHAUSTIVE N=2
         # ----------------------------------------------------------------
         combos_2 = list(combinations(selected_idx, 2))
         print(f"\n{'=' * 65}")
@@ -673,7 +685,7 @@ def main():
         print_consensus(results_2, TOP_K, "N=2")
 
         # ----------------------------------------------------------------
-        # STEP 3 — EXHAUSTIVE N=3
+        # STEP 3 - EXHAUSTIVE N=3
         # ----------------------------------------------------------------
         combos_3 = list(combinations(selected_idx, 3))
         print(f"\n{'=' * 65}")
@@ -692,7 +704,7 @@ def main():
         print_consensus(results_3, TOP_K, "N=3")
 
         # ----------------------------------------------------------------
-        # STEP 4 — BEAM SEARCH N=4 to N_MAX
+        # STEP 4 - BEAM SEARCH N=4 to N_MAX
         # ----------------------------------------------------------------
         print(f"\n{'=' * 65}")
         print(f"STEP 4 - Beam Search N=4 a N={N_MAX}  (beam width={BEAM_WIDTH})")

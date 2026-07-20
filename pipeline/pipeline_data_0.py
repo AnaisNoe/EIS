@@ -28,6 +28,18 @@ How to run:
 
 Everything you are likely to need to change (paths, dataset tag, run
 parameters) is in the CONFIGURATION block right below.
+
+nb_variables = 1  (Type - target tuple sur 4 périodes 96h)
+
+             --- Périodes 24h (×2 : 0-24, 24-48) ---
+             + 1*2   (NaCl : avg seulement)
+             + 8*2*2 (Rs, CPEc_T, CPEc_P, Rc, CPE_ct_T, CPE_ct_P, Rct, R_0.1_EIS : avg + std)
+             + 2*2   (Tau : avg + std)
+             + 3     (Rc  : delta_intra ×2 + delta_inter ×1)
+             + 3     (Tau : delta_intra ×2 + delta_inter ×1)
+            
+             = 1 + 2 + 32 + 4 + 3 + 3
+             = 45 features totales
 ================================================================================
 """
 

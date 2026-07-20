@@ -12,8 +12,8 @@ import re
 from pathlib import Path
 
 # ===================== PARAMÈTRES À MODIFIER =====================
-INPUT_FILE = "./data_0_results/data_0_results_20260708_142509.txt"  # chemin vers le fichier source
-OUTPUT_DIR = "./data_0_results"
+INPUT_FILE = "./data_1_results/data_1_results_20260709_121748.txt"  # chemin vers le fichier source
+OUTPUT_DIR = "./data_1_results"
 # ===================================================================
 
 CHAR_TO_FILTER = "░"

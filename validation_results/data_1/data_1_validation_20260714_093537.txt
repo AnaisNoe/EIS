@@ -1,0 +1,72 @@
+[INFO] Dataset tag        : data_1
+[INFO] Input CSV          : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\data\EIS_metal_concatenated_data.csv
+[INFO] Results search dir : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\results\metal_only\excel
+[INFO] Output dir         : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\validation_results\data_1
+[INFO] Checkpoint dir     : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\validation_results\checkpoints
+[INFO] Log file           : C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\validation_results\data_1\data_1_validation_20260714_093537.txt
+
+======================================================================
+STEP A — Loading raw dataset
+======================================================================
+[INFO] Raw shape: (23, 441)
+[INFO] Standardizing decimal separators across the entire dataset...
+[INFO] Sanitization complete.
+
+======================================================================
+STEP B — Feature engineering (data_1)
+======================================================================
+[INFO] Feature engineering complete. Shape: (23, 47)
+[INFO] Distribution de la cible ordinale (target_nb_I) :
+    nb_I=0  (DDDD)  ->  5 echantillon(s)
+    nb_I=2  (IIDD)  ->  1 echantillon(s)
+    nb_I=3  (IIID)  ->  1 echantillon(s)
+    nb_I=4  (IIII)  ->  16 echantillon(s)
+
+======================================================================
+STEP C — Building feature matrix and target
+======================================================================
+[INFO] Dataset : data_1  |  23 samples  |  44 features  |  5 classes ordinales
+
+======================================================================
+STEP D — Running validation for data_1
+======================================================================
+[INFO] CPU cores available: 12  |  N_JOBS configured: -2
+[INFO] Reading real best metrics from: C:\Users\anais\OneDrive - insa-toulouse.fr\Bureau\INSA\4A MA\stage_4A\EIS\validate\..\results\metal_only\excel\data_1_results_20260709_121748.xlsx
+[INFO] Best real QWK (reference, from saved report)      : 0.959
+[INFO] (secondary) accuracy/MAE/acc±1 of that same combo : 86.96%  |  0.22  |  91.3%
+
+--- PERMUTATION TEST (data_1) ---
+[INFO] Resuming permutation test from checkpoint: 40 permutations already done.
+  n_jobs effectif = 11 (sur 12 coeurs dispo)
+  40 permutations deja calculees, 60 restantes.
+  Debut : 2026-07-14 09:35:41  |  batch_size=10  |  n_jobs=-2
+  [Checkpoint] 50/100 permutations sauvegardees (batch de 10 en 3943.1s)  |  ETA restante ~ 01:05:43
+  [Checkpoint] 60/100 permutations sauvegardees (batch de 10 en 3226.3s)  |  ETA restante ~ 01:19:39
+  [Checkpoint] 70/100 permutations sauvegardees (batch de 10 en 3915.4s)  |  ETA restante ~ 01:19:10
+  [Checkpoint] 80/100 permutations sauvegardees (batch de 10 en 3379.4s)  |  ETA restante ~ 01:00:16
+  [Checkpoint] 90/100 permutations sauvegardees (batch de 10 en 3280.3s)  |  ETA restante ~ 00:32:51
+  [Checkpoint] 100/100 permutations sauvegardees (batch de 10 en 3799.6s)  |  ETA restante ~ 00:00:00
+  Fin   : 2026-07-14 15:34:45  |  Duree totale (cette execution) : 05:59:04
+
+Real QWK (from saved report)                     : 0.959
+Null QWK - mean +/- std                          : 0.606 +/- 0.172
+Null QWK - max over 100 permutations           : 0.967
+p-value                                          : 0.0198
+(secondary) Null accuracy - mean +/- std         : 73.35% +/- 6.53%
+(secondary) Null MAE - mean +/- std              : 0.63 +/- 0.18
+(secondary) Null Spearman rho - mean +/- std     : 0.614 +/- 0.154
+
+--- NESTED CROSS-VALIDATION (data_1) ---
+  n_jobs effectif = 11  |  0 folds deja calcules, 23 restants.
+  Debut : 2026-07-14 15:34:45  |  23 folds (LOOCV) au total
+  [Checkpoint] 10/23 folds sauvegardes (batch de 10 en 68800.7s)
+    Fold 01/23  sample=001_2021-11-08  y_true=0  y_pred=4  [FAIL]  model=Linear SVM  inner_qwk=0.908  inner_acc=77.3%
+    Fold 02/23  sample=002_2021-11-23  y_true=0  y_pred=0  [OK]  model=Ridge Classifier  inner_qwk=0.819  inner_acc=86.4%
+    Fold 03/23  sample=003_2021-12-16  y_true=0  y_pred=4  [FAIL]  model=Linear SVM  inner_qwk=0.929  inner_acc=90.9%
+    Fold 04/23  sample=004_2022-04-04  y_true=3  y_pred=0  [FAIL]  model=Linear SVM  inner_qwk=0.903  inner_acc=86.4%
+    Fold 05/23  sample=005_2022-06-06  y_true=4  y_pred=4  [OK]  model=Linear SVM  inner_qwk=0.941  inner_acc=81.8%
+    Fold 06/23  sample=006_2022-06-20  y_true=4  y_pred=4  [OK]  model=Linear SVM  inner_qwk=0.941  inner_acc=81.8%
+    Fold 07/23  sample=007_2022-07-11  y_true=4  y_pred=4  [OK]  model=Linear SVM  inner_qwk=0.941  inner_acc=81.8%
+    Fold 08/23  sample=008_2022-07-25  y_true=4  y_pred=4  [OK]  model=Linear SVM  inner_qwk=0.941  inner_acc=81.8%
+    Fold 09/23  sample=009_2022-07-25-2  y_true=4  y_pred=4  [OK]  model=Linear SVM  inner_qwk=0.941  inner_acc=81.8%
+    Fold 10/23  sample=010_2022-09-20  y_true=4  y_pred=4  [OK]  model=Linear SVM  inner_qwk=0.906  inner_acc=81.8%
