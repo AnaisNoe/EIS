@@ -1,71 +1,90 @@
 """
 ================================================================================
-CLAUDE STRATEGY - data_1 - FULL PIPELINE
-- target: target_nb_I  (ordinal, 0..4)
-- construite a partir du vecteur (Type_t24, Type_t48, Type_t72, Type_t96),
-  chaque coordonnee valant "I" (intact) ou "D" (degrade), avec la contrainte
-  physique : une fois qu'un "D" apparait, on ne peut plus repasser a "I".
-  Les seules sequences valides sont donc de la forme I...I D...D :
-      IIII -> nb_I=4   IIID -> nb_I=3   IIDD -> nb_I=2
-      IDDD -> nb_I=1   DDDD -> nb_I=0
-  nb_I = "combien de periodes le coating est reste intact" -> variable de
-  staging ordinale, equivalente a un temps-jusqu'a-degradation discretise.
-- 0h --> 48h (features), 24h periods
-- no type features (les colonnes Type_* brutes sont exclues du feature set,
-  seule la cible en depend)
+EIS COATING CLASSIFICATION — data_1 — FEATURE-COMBINATION SEARCH PIPELINE
+================================================================================
 
-Standalone script: raw CSV -> feature engineering (data_1) -> prescreening
--> exhaustive search (N=2, N=3) -> beam search (N=4, N=5) -> CSV/Excel export.
+WHAT THIS SCRIPT DOES
+--------------------------------------------------------------------------------
+This script implements the full feature-combination search pipeline for the
+"data_1" dataset in the EIS coating-degradation classification study
+(ordinal target: nb_I, the number of 24h periods the coating stayed intact).
 
-DIFFERENCE CLE avec data_0 / data_3_1 (qui predisaient un target_Type_t96
-binaire I/D) : ici la cible a 5 classes ordonnees. Pour respecter cet ordre,
-chaque modele de base (Ridge, LogReg L2, LinearSVC, Lasso L1) est enveloppe
-dans un OrdinalClassifier (decomposition binaire cumulative, Frank & Hall
-2001) : on entraine 4 classifieurs binaires "nb_I >= k" pour k=1..4, et la
-prediction finale = somme des 4 predictions binaires (valeur dans {0..4}).
-Cote evaluation, l'accuracy brute est complementee par des metriques
-ordinales : QWK (quadratic weighted kappa), MAE, et accuracy a +/-1 classe
-pres. Le classement des combinaisons de features (TOP_K, consensus, beam
-search) se fait desormais sur le QWK plutot que sur l'accuracy brute, car
-avec 5 classes et n~23 echantillons l'accuracy seule ne distingue pas une
-erreur "a 1 classe d'ecart" d'une erreur "a 3 classes d'ecart".
+Target construction: target_nb_I (ordinal, 0..4), built from the vector
+(Type_t24, Type_t48, Type_t72, Type_t96), where each coordinate is either
+"I" (intact) or "D" (degraded), under the physical constraint that once a
+"D" appears the coating can never revert to "I". The only valid sequences
+are therefore of the form I...I D...D:
+    IIII -> nb_I=4   IIID -> nb_I=3   IIDD -> nb_I=2
+    IDDD -> nb_I=1   DDDD -> nb_I=0
+nb_I = "how many periods the coating remained intact" -> an ordinal staging
+variable, equivalent to a discretized time-to-degradation.
 
-This is the "search" script (the one that produces the *_results_*.xlsx
-report), pas le script de validation (permutation test / nested CV a
-adapter separement, sur le meme modele du fichier validate_data_0.py).
+- Feature window: 0h -> 48h, 24h periods.
+- No raw Type_* columns are used as features (they are excluded from the
+  feature set; only the target depends on them).
 
-IMPORTANT (Windows): si tu parallelises ce script avec joblib, encapsule le
-code lourd dans `if __name__ == "__main__":` (deja fait ici) et evite les
-chemins OneDrive (cf. le fix confirme : deplacer le repertoire de travail
-vers un chemin local simple, ex. C:\\Users\\anais\\EIS_work).
+End-to-end flow (raw CSV -> final ranked results):
+    1. Load the raw concatenated EIS CSV and sanitize decimal separators.
+    2. Build the data_1 feature set (24h-period aggregates over the
+       0-24h and 24-48h windows) and derive the ordinal target nb_I from
+       the raw Type_* columns, dropping (or flagging) any sample whose
+       sequence violates the I...I D...D monotonicity constraint.
+    3. Prescreen candidate features via MI + ANOVA (top-30) combined with
+       the union of non-zero L1-Lasso-selected features.
+    4. Run an exhaustive LOOCV search over all 2-feature and 3-feature
+       combinations of the prescreened pool, for 4 linear classifiers
+       (Ridge, Logistic L2, Linear SVM, Lasso/L1-Logistic), each wrapped
+       in an OrdinalClassifier (cumulative binary decomposition, Frank &
+       Hall, 2001) to handle the 5-class ordinal target.
+    5. Extend to 4- and 5-feature combinations via beam search (beam
+       width = BEAM_WIDTH) seeded from the best 3-feature combinations,
+       ranked by Quadratic Weighted Kappa (QWK).
+    6. Export the full ranked results (all steps, all models) to CSV and
+       to a multi-sheet Excel workbook (one sheet per step), plus a
+       timestamped text log of the entire run.
+
+This is the "search" script — the one that produces the *_results_*.xlsx
+report. It is NOT the validation script: the permutation test and nested
+cross-validation logic are not part of this script.
+
+IMPORTANT (Windows): if you parallelize this script with joblib, wrap the
+heavy code in `if __name__ == "__main__":` (already done here). Avoid
+running the script from a cloud-synced folder (e.g. OneDrive) — move the
+working directory to a simple local path instead, to prevent file-locking
+issues during the long search steps.
 
 How to run:
     python pipeline_data_1.py > run_log.txt 2>&1
-  (ou juste `python pipeline_data_1.py` ; le script ecrit aussi son propre
-  log timestampe sous OUTPUT_DIR quelle que soit la redirection shell)
+  (or just `python pipeline_data_1.py`; the script also writes its own
+  timestamped log file under OUTPUT_DIR regardless of shell redirection)
 
-Tout ce que tu es susceptible de modifier (chemins, tag du dataset,
-parametres de run, noms des colonnes Type brutes) est dans le bloc
-CONFIGURATION juste en dessous.
+SPECIFICATIONS / DESIGN NOTES
+--------------------------------------------------------------------------------
+- Feature count breakdown (45 features total before prescreening), built
+  with the same feature engineering as data_0:
+    1  target-adjacent tuple placeholder (Type over the 4 96h periods,
+       excluded from the feature matrix itself)
+    --- 24h periods (x2: 0-24, 24-48) ---
+    + 1 * 2   (NaCl: average only, since NaCl concentration is held
+               constant within a given 24h period)
+    + 8 * 2 * 2 (Rs, CPEc_T, CPEc_P, Rc, CPE_ct_T, CPE_ct_P, Rct,
+               R_0.1_EIS: average + std, for each of the 2 windows)
+    + 2 * 2   (Tau: average + std, for each of the 2 windows)
+    + 3       (Rc: delta_intra x2 + delta_inter x1)
+    + 3       (Tau: delta_intra x2 + delta_inter x1)
+    = 1 + 2 + 32 + 4 + 3 + 3 = 45 features total
 
-nb_variables = 1  (Type - target tuple sur 4 périodes 96h)
-
-             --- Périodes 24h (×2 : 0-24, 24-48) ---
-             + 1*2   (NaCl : avg seulement)
-             + 8*2*2 (Rs, CPEc_T, CPEc_P, Rc, CPE_ct_T, CPE_ct_P, Rct, R_0.1_EIS : avg + std)
-             + 2*2   (Tau : avg + std)
-             + 3     (Rc  : delta_intra ×2 + delta_inter ×1)
-             + 3     (Tau : delta_intra ×2 + delta_inter ×1)
-            
-             = 1 + 2 + 32 + 4 + 3 + 3
-             = 45 features totales
+Everything you are likely to need to change (paths, dataset tag, run
+parameters, raw Type column names) is in the CONFIGURATION block right
+below.
 ================================================================================
 """
 
 import os
 
 # ------------------------------------------------------------------------------
-# Single-thread BLAS/OpenMP, consistent with the rest of your pipeline family
+# Single-thread BLAS/OpenMP: avoids oversubscription when scikit-learn's
+# internal linear algebra calls would otherwise spawn their own thread pools.
 # ------------------------------------------------------------------------------
 os.environ.setdefault("PYTHONWARNINGS", "ignore")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -108,22 +127,20 @@ INPUT_CSV_PATH = str(SCRIPT_DIR / "../data/EIS_metal_concatenated_data.csv")   #
 
 # ---- Dataset identity ----
 DATASET_TAG = "data_1"
-TARGET_COL  = "target_nb_I"        # cible ordinale : nb de periodes "I" (0..4)
+TARGET_COL  = "target_nb_I"        # ordinal target: number of "I" periods (0..4)
 
-# ---- Colonnes Type brutes utilisees pour construire la cible ordinale ----
-# ATTENTION : verifie que ces noms correspondent exactement a tes colonnes CSV
-# (le pipeline data_0 utilisait deja "Type_t96", donc Type_t24/t48/t72 sont
-# supposees exister sur le meme schema de nommage).
+# ---- Raw Type columns used to build the ordinal target ----
+# WARNING: make sure these names match your CSV columns exactly.
 RAW_TYPE_COLS = ["Type_t24_0", "Type_t48_0", "Type_t72_0", "Type_t96"]
 N_CLASSES     = len(RAW_TYPE_COLS) + 1     # nb_I in {0,1,2,3,4} -> 5 classes
 
-# Que faire des echantillons dont la sequence Type_t24..t96 ne respecte pas
-# la contrainte de monotonie (I...I D...D) ? True -> on les retire (avec un
-# warning listant les Sample_nb concernes). False -> on les garde quand meme
-# (nb_I = nombre brut de "I", potentiellement incoherent).
+# What to do with samples whose Type_t24..t96 sequence violates the
+# monotonicity constraint (I...I D...D)? True -> drop them (with a
+# warning listing the affected Sample_nb). False -> keep them anyway
+# (nb_I = raw count of "I", potentially inconsistent).
 DROP_INVALID_SEQUENCES = True
 
-# ---- Search parameters (same as your original CLAUDE_STRATEGY cell) ----
+# ---- Search parameters ----
 TOP_K               = 100
 PRESCREENING_TOP_N  = 30
 LASSO_PRESCREENING  = True
@@ -147,12 +164,12 @@ def fmt_time(ts):
 
 
 # ==============================================================================
-# ORDINAL MODEL - decomposition binaire cumulative (Frank & Hall, 2001)
-#   Pour nb_I in {0,...,N_CLASSES-1}, entraine N_CLASSES-1 classifieurs
-#   binaires "nb_I >= k" (k=1..N_CLASSES-1) avec le meme estimateur de base,
-#   et predit la somme des sorties binaires (valeur entiere dans
-#   {0,...,N_CLASSES-1}). Compatible telle quelle avec clone()/GridSearch
-#   puisqu'elle herite de BaseEstimator/ClassifierMixin.
+# ORDINAL MODEL - cumulative binary decomposition (Frank & Hall, 2001)
+#   For nb_I in {0,...,N_CLASSES-1}, trains N_CLASSES-1 binary classifiers
+#   "nb_I >= k" (k=1..N_CLASSES-1) with the same base estimator, and
+#   predicts the sum of the binary outputs (integer value in
+#   {0,...,N_CLASSES-1}). Directly compatible with clone()/GridSearch
+#   since it inherits from BaseEstimator/ClassifierMixin.
 # ==============================================================================
 
 class OrdinalClassifier(BaseEstimator, ClassifierMixin):
@@ -166,8 +183,8 @@ class OrdinalClassifier(BaseEstimator, ClassifierMixin):
         for k in range(1, self.n_classes):
             y_bin = (y >= k).astype(int)
             if len(np.unique(y_bin)) < 2:
-                # Fold degenere (toutes les valeurs du meme cote du seuil k) :
-                # on retombe sur un classifieur constant plutot que de planter.
+                # Degenerate fold (all values on the same side of threshold k):
+                # fall back to a constant classifier instead of crashing.
                 clf = DummyClassifier(strategy="constant", constant=int(y_bin[0]))
             else:
                 clf = clone(self.base_estimator)
@@ -181,20 +198,23 @@ class OrdinalClassifier(BaseEstimator, ClassifierMixin):
 
 
 def decode_nb_I(nb_I, n_periods=4):
-    """nb_I -> chaine 'IIDD' style, pour lisibilite dans les logs/exports."""
+    """nb_I -> 'IIDD'-style string, for readability in logs/exports."""
     nb_I = int(nb_I)
     return "I" * nb_I + "D" * (n_periods - nb_I)
 
 
 # ==============================================================================
 # FEATURE ENGINEERING - data_1 specific
-#   Feature engineering strictement identique a data_0 (t0-t45 aggregates,
-#   0_to_24 / 24_to_48 windows, Rct/CPE_ct gardees, Tau = Rc x CPEc_T).
-#   Seule la construction de la cible change (cf. build_nb_I_target).
+#   Aggregates the raw per-timestamp readings into two 24h-period windows
+#   (0_to_24, 24_to_48), keeping every feature family (Rc, Rct, CPE_ct_T,
+#   CPE_ct_P, R_0.1_EIS, etc.) and deriving Tau = Rc x CPEc_T. This mirrors
+#   the feature set used for the binary target in data_0; only the target
+#   construction differs here (see build_nb_I_target).
 # ==============================================================================
 
 def build_data_1_features(df_working, target_col):
-    """Feature engineering pour data_1 (identique a data_0, cible ordinale en plus)."""
+    """Builds the 24h-period aggregate feature set for data_1 and attaches
+    the ordinal target nb_I."""
     column_pattern = re.compile(r"^(.*)_t(\d+)(?:_(\d+))?$")
 
     # --- Tau computation (coating branch: Rc x CPEc_T) ---
@@ -288,24 +308,24 @@ def build_data_1_features(df_working, target_col):
 
     # --- Target extraction: (Type_t24, Type_t48, Type_t72, Type_t96) -> nb_I ---
     data_1[target_col], seq_str = build_nb_I_target(df_working)
-    data_1["_sequence_str"] = seq_str  # purement informatif, jamais utilise comme feature
+    data_1["_sequence_str"] = seq_str  # purely informational, never used as a feature
 
     return data_1
 
 
 def build_nb_I_target(df_working, raw_type_cols=None, drop_invalid=None):
     """
-    Construit la cible ordinale nb_I a partir des colonnes Type_t24/t48/t72/t96.
+    Builds the ordinal target nb_I from the Type_t24/t48/t72/t96 columns.
 
-    - Verifie que chaque valeur est bien "I" ou "D".
-    - Verifie la contrainte de monotonie : une fois "D", plus jamais "I".
-    - nb_I = nombre de "I" dans la sequence (0..4).
-    - Les lignes invalides sont soit retirees (drop_invalid=True, defaut),
-      soit conservees avec un warning.
+    - Checks that every value is either "I" or "D".
+    - Checks the monotonicity constraint: once "D" appears, never "I" again.
+    - nb_I = number of "I" values in the sequence (0..4).
+    - Invalid rows are either dropped (drop_invalid=True, default) or kept
+      with a warning.
 
-    Retourne (nb_I: pd.Series, seq_str: pd.Series) alignes sur l'index de
-    df_working (les lignes invalides retirees valent NaN dans les deux Series
-    si drop_invalid=True -> a dropna() en aval, cf. STEP B du main()).
+    Returns (nb_I: pd.Series, seq_str: pd.Series) aligned on the index of
+    df_working (dropped invalid rows are set to NaN in both Series if
+    drop_invalid=True -> to be dropna()'d downstream, see STEP B in main()).
     """
     raw_type_cols = raw_type_cols or RAW_TYPE_COLS
     drop_invalid  = DROP_INVALID_SEQUENCES if drop_invalid is None else drop_invalid
@@ -313,8 +333,8 @@ def build_nb_I_target(df_working, raw_type_cols=None, drop_invalid=None):
     missing = [c for c in raw_type_cols if c not in df_working.columns]
     if missing:
         raise RuntimeError(
-            f"[ERROR] Colonnes cible manquantes dans les donnees brutes : {missing}. "
-            f"Verifie RAW_TYPE_COLS dans la CONFIGURATION."
+            f"[ERROR] Missing target columns in the raw data: {missing}. "
+            f"Check RAW_TYPE_COLS in the CONFIGURATION."
         )
 
     type_matrix = df_working[raw_type_cols].astype(str).apply(lambda s: s.str.strip().str.upper())
@@ -322,14 +342,14 @@ def build_nb_I_target(df_working, raw_type_cols=None, drop_invalid=None):
     invalid_values = set(type_matrix.values.ravel()) - {"I", "D"}
     if invalid_values:
         raise RuntimeError(
-            f"[ERROR] Valeurs inattendues dans les colonnes Type (attendu 'I'/'D') : {invalid_values}"
+            f"[ERROR] Unexpected values in the Type columns (expected 'I'/'D'): {invalid_values}"
         )
 
     is_I = (type_matrix == "I").astype(int)          # shape (n_samples, 4)
     nb_I = is_I.sum(axis=1)
 
-    # Monotonie : la sequence de 0/1 (is_I) doit etre non-croissante
-    # (prefixe de I suivi d'un suffixe de D). diff <= 0 partout <=> valide.
+    # Monotonicity: the 0/1 sequence (is_I) must be non-increasing
+    # (a prefix of I followed by a suffix of D). diff <= 0 everywhere <=> valid.
     diffs      = np.diff(is_I.values, axis=1)
     valid_mask = np.all(diffs <= 0, axis=1)
 
@@ -338,15 +358,15 @@ def build_nb_I_target(df_working, raw_type_cols=None, drop_invalid=None):
     n_invalid = (~valid_mask).sum()
     if n_invalid > 0:
         sample_col = "Sample_nb" if "Sample_nb" in df_working.columns else None
-        print(f"\n[WARN] {n_invalid} echantillon(s) violent la contrainte de monotonie I...I D...D :")
+        print(f"\n[WARN] {n_invalid} sample(s) violate the I...I D...D monotonicity constraint:")
         for idx in np.where(~valid_mask)[0]:
             sid = df_working[sample_col].iloc[idx] if sample_col else idx
-            print(f"    Sample_nb={sid}  sequence={seq_str.iloc[idx]}  (attendu: prefixe de I puis suffixe de D)")
+            print(f"    Sample_nb={sid}  sequence={seq_str.iloc[idx]}  (expected: prefix of I then suffix of D)")
         if drop_invalid:
-            print("[WARN] -> ces echantillons seront retires du dataset (DROP_INVALID_SEQUENCES=True).")
-            nb_I = nb_I.where(valid_mask)   # NaN sur les lignes invalides -> dropna() en aval
+            print("[WARN] -> these samples will be removed from the dataset (DROP_INVALID_SEQUENCES=True).")
+            nb_I = nb_I.where(valid_mask)   # NaN on invalid rows -> dropna() downstream
         else:
-            print("[WARN] -> ces echantillons sont conserves tels quels (DROP_INVALID_SEQUENCES=False).")
+            print("[WARN] -> these samples are kept as-is (DROP_INVALID_SEQUENCES=False).")
 
     return nb_I, seq_str
 
@@ -446,19 +466,19 @@ def main():
 
         data_1 = build_data_1_features(df_working, TARGET_COL)
 
-        # Retrait des echantillons a sequence invalide (nb_I = NaN), cf. build_nb_I_target
+        # Remove samples with an invalid sequence (nb_I = NaN), see build_nb_I_target
         n_before = len(data_1)
         data_1 = data_1.dropna(subset=[TARGET_COL]).copy()
         data_1[TARGET_COL] = data_1[TARGET_COL].astype(int)
         n_after = len(data_1)
         if n_after < n_before:
-            print(f"[INFO] {n_before - n_after} echantillon(s) retire(s) (sequence Type invalide).")
+            print(f"[INFO] {n_before - n_after} sample(s) removed (invalid Type sequence).")
 
         print(f"[INFO] Feature engineering complete. Shape: {data_1.shape}")
-        print(f"[INFO] Distribution de la cible ordinale ({TARGET_COL}) :")
+        print(f"[INFO] Distribution of the ordinal target ({TARGET_COL}):")
         dist = data_1[TARGET_COL].value_counts().sort_index()
         for k, count in dist.items():
-            print(f"    nb_I={k}  ({decode_nb_I(k)})  ->  {count} echantillon(s)")
+            print(f"    nb_I={k}  ({decode_nb_I(k)})  ->  {count} sample(s)")
         print(f"[INFO] Variables : {data_1.columns.tolist()}")
 
         # ----------------------------------------------------------------
@@ -504,12 +524,14 @@ def main():
             pd.DataFrame(X_full, columns=all_features).median()
         ).values
 
-        print(f"[INFO] Dataset : {DATASET_TAG}  |  {len(y)} samples  |  {len(all_features)} features  |  {N_CLASSES} classes ordinales")
+        print(f"[INFO] Dataset : {DATASET_TAG}  |  {len(y)} samples  |  {len(all_features)} features  |  {N_CLASSES} ordinal classes")
 
         # ----------------------------------------------------------------
-        # MODELS - chaque modele de base est enveloppe dans un
-        # OrdinalClassifier (decomposition binaire cumulative). Meme
-        # harmonisation des solveurs que data_0/validate_data_0.py.
+        # MODELS - each base model is wrapped in an OrdinalClassifier
+        # (cumulative binary decomposition) so the four linear classifiers
+        # can be applied to the 5-class ordinal target. liblinear is used
+        # for the L1 (Lasso) solver: it handles small, low-dimensional
+        # problems like this one reliably and deterministically.
         # ----------------------------------------------------------------
         base_models = {
             "Ridge Classifier"        : RidgeClassifier(alpha=1.0),
@@ -568,7 +590,7 @@ def main():
             results   = []
             t_start   = time.time()
             t_start_s = fmt_time(t_start)
-            print(f"  Debut : {t_start_s}  |  {total} combinaisons a evaluer")
+            print(f"  Start : {t_start_s}  |  {total} combinations to evaluate")
 
             for k, combo in enumerate(combo_list, 1):
                 metrics = run_loocv(list(combo), model)
@@ -582,13 +604,13 @@ def main():
             t_end     = time.time()
             t_end_s   = fmt_time(t_end)
             duration  = time.strftime("%H:%M:%S", time.gmtime(t_end - t_start))
-            print(f"  Fin   : {t_end_s}  |  Duree totale : {duration}")
+            print(f"  End   : {t_end_s}  |  Total duration : {duration}")
             return results
 
-        # NOTE : le classement (TOP_K, consensus, beam search) se fait sur le
-        # QWK (quadratic weighted kappa), pas sur l'accuracy brute, car QWK
-        # penalise une erreur "loin" plus qu'une erreur "a 1 classe pres" -
-        # ce qui a du sens pour une cible ordinale (staging de degradation).
+        # NOTE: ranking (TOP_K, consensus, beam search) is done on QWK
+        # (quadratic weighted kappa), not on raw accuracy, because QWK
+        # penalizes a "far off" error more than a "1 class away" error -
+        # which makes sense for an ordinal target (degradation staging).
         def print_top(results, model_name, top_k):
             top = sorted([r for r in results if r["model"] == model_name],
                          key=lambda x: x["qwk"], reverse=True)[:top_k]
@@ -613,8 +635,8 @@ def main():
                 print(f"  {count:3d}/{top_k * len(models)}  {all_features[idx]}")
 
         # ----------------------------------------------------------------
-        # STEP 1 - PRESCREENING (MI + ANOVA + Lasso, inchange : fonctionne
-        # tel quel avec une cible multiclasse entiere 0..4)
+        # STEP 1 - PRESCREENING (MI + ANOVA + Lasso, unchanged: works
+        # as-is with an integer 0..4 multiclass target)
         # ----------------------------------------------------------------
         print("\n" + "=" * 65)
         print("STEP 1 - PRESCREENING (MI + ANOVA + Lasso)")
@@ -652,7 +674,7 @@ def main():
         selected_idx   = list(dict.fromkeys(mi_anova_idx + [i for i in lasso_idx if i not in mi_anova_idx]))
         selected_names = [all_features[i] for i in selected_idx]
 
-        print(f"\nPool final - {len(selected_idx)} features (MI+ANOVA U Lasso):")
+        print(f"\nFinal pool - {len(selected_idx)} features (MI+ANOVA U Lasso):")
         for rank, idx in enumerate(selected_idx):
             source = []
             if idx in mi_anova_idx: source.append("MI+ANOVA")
@@ -670,7 +692,7 @@ def main():
         # ----------------------------------------------------------------
         combos_2 = list(combinations(selected_idx, 2))
         print(f"\n{'=' * 65}")
-        print(f"STEP 2 - Exhaustive N=2  -  {len(combos_2)} combinaisons")
+        print(f"STEP 2 - Exhaustive N=2  -  {len(combos_2)} combinations")
         print("=" * 65)
 
         results_2 = []
@@ -689,7 +711,7 @@ def main():
         # ----------------------------------------------------------------
         combos_3 = list(combinations(selected_idx, 3))
         print(f"\n{'=' * 65}")
-        print(f"STEP 3 - Exhaustive N=3  -  {len(combos_3)} combinaisons")
+        print(f"STEP 3 - Exhaustive N=3  -  {len(combos_3)} combinations")
         print("=" * 65)
 
         results_3 = []
@@ -707,7 +729,7 @@ def main():
         # STEP 4 - BEAM SEARCH N=4 to N_MAX
         # ----------------------------------------------------------------
         print(f"\n{'=' * 65}")
-        print(f"STEP 4 - Beam Search N=4 a N={N_MAX}  (beam width={BEAM_WIDTH})")
+        print(f"STEP 4 - Beam Search N=4 to N={N_MAX}  (beam width={BEAM_WIDTH})")
         print("=" * 65)
 
         all_beam_results = {}
@@ -731,7 +753,7 @@ def main():
                                 candidate_keys[key] = tuple(sorted(key))
 
                 combo_list_beam = list(candidate_keys.values())
-                print(f"\n  N={n} - {len(beam)} beams -> {len(combo_list_beam)} candidats uniques")
+                print(f"\n  N={n} - {len(beam)} beams -> {len(combo_list_beam)} unique candidates")
 
                 res = run_loocv_with_progress(combo_list_beam, model, model_name, step_label=f"N={n}")
 
@@ -768,11 +790,11 @@ def main():
                 print(f"  {count:3d}/{TOP_K * len(models)}  {all_features[idx]}")
 
         print(f"\n{'=' * 65}")
-        print("[INFO] Pipeline complet.")
+        print("[INFO] Pipeline complete.")
         print("=" * 65)
 
         # ----------------------------------------------------------------
-        # SAUVEGARDE DES RESULTATS (CSV + Excel)
+        # SAVING RESULTS (CSV + Excel)
         # ----------------------------------------------------------------
         def build_results_table(dataset_name):
             rows = []
@@ -811,12 +833,12 @@ def main():
                         .sort_values("qwk", ascending=False)
                     )
                     sheet_df.to_excel(writer, sheet_name=step, index=False)
-            print(f"[INFO] Resultats Excel ({len(step_order)} feuilles, une par etape) : {_xlsx_path}")
+            print(f"[INFO] Excel results ({len(step_order)} sheets, one per step) : {_xlsx_path}")
         except Exception as e:
-            print(f"[WARN] Export Excel impossible ({e}) - seul le CSV a ete genere.")
+            print(f"[WARN] Excel export failed ({e}) - only the CSV was generated.")
 
-        print(f"[INFO] Log texte complet : {_txt_path}")
-        print(f"[INFO] Resultats CSV     : {_csv_path}")
+        print(f"[INFO] Full text log     : {_txt_path}")
+        print(f"[INFO] CSV results       : {_csv_path}")
 
     finally:
         sys.stdout = _stdout_orig

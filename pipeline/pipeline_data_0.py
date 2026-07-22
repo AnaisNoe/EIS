@@ -1,54 +1,79 @@
 """
 ================================================================================
-CLAUDE STRATEGY — data_0 — FULL PIPELINE
-- target: target_Type_t96
-- 0h --> 48h
-- 24h periods
-- no type features
-Standalone script: raw CSV -> feature engineering (data_0) -> prescreening
--> exhaustive search (N=2, N=3) -> beam search (N=4, N=5) -> CSV/Excel export.
+EIS COATING CLASSIFICATION — data_0 — FEATURE-COMBINATION SEARCH PIPELINE
+================================================================================
 
-This is the "search" script (the one that produces the *_results_*.xlsx
-report later read by validate_data_0.py as the reference `real_best_acc`).
-It is NOT the validation script (no permutation test, no nested CV here —
-that lives in validate_data_0.py).
+WHAT THIS SCRIPT DOES
+--------------------------------------------------------------------------------
+This script implements the full feature-combination search pipeline for the
+"data_0" dataset in the EIS coating-degradation classification study
+(binary target: Intact vs Defective coating at t = 96h).
 
+End-to-end flow (raw CSV -> final ranked results):
+    1. Load the raw concatenated EIS CSV and sanitize decimal separators.
+    2. Build the data_0 feature set (24h-period aggregates over the
+       0-24h and 24-48h windows only, no future/type-leaking features).
+    3. Prescreen candidate features via MI + ANOVA (top-30) combined with
+       the union of non-zero L1-Lasso-selected features.
+    4. Run an exhaustive LOOCV search over all 2-feature and 3-feature
+       combinations of the prescreened pool, for 4 linear classifiers
+       (Ridge, Logistic L2, Linear SVM, Lasso/L1-Logistic).
+    5. Extend to 4- and 5-feature combinations via beam search (beam
+       width = BEAM_WIDTH) seeded from the best 3-feature combinations.
+    6. Export the full ranked results (all steps, all models) to CSV and
+       to a multi-sheet Excel workbook (one sheet per step), plus a
+       timestamped text log of the entire run.
 
-IMPORTANT (Windows): if you ever parallelize this script with joblib, wrap
-the heavy code in `if __name__ == "__main__":` per the multiprocessing
-guard used in validate_data_0.py. As shipped, this script is a direct,
-sequential port of your original CLAUDE_STRATEGY cell (no joblib), so this
-guard is not strictly required, but the __main__ guard is kept anyway for
-safety and consistency with the rest of your pipeline family.
+This is the "search" script — the one that produces the *_results_*.xlsx
+report consumed downstream by the validation script (permutation test and
+nested cross-validation), which is not part of this script.
+
+SPECIFICATIONS / DESIGN NOTES
+--------------------------------------------------------------------------------
+- Target: target_Type_t96 (binary: coating type at hour 96, derived from
+  Type_t96 in the raw data).
+- Temporal scope: only the 0h -> 48h portion of the experiment is used
+  (0_to_24 and 24_to_48 windows), simulating the information available
+  at an early stage of the EIS experiment.
+- Feature granularity: 24h-period aggregates (average + standard
+  deviation) rather than raw per-timestamp readings, to keep the
+  feature count manageable relative to the very small sample size
+  (n = 23).
+- No "Type" columns are used as features (they would leak the label
+  that is only known once the full experiment has completed).
+- Feature count breakdown (45 features total before prescreening):
+    1  target-adjacent tuple placeholder (Type over the 4 96h periods,
+       excluded from the feature matrix itself)
+    --- 24h periods (x2: 0-24, 24-48) ---
+    + 1 * 2   (NaCl: average only, since NaCl concentration is held
+               constant within a given 24h period)
+    + 8 * 2 * 2 (Rs, CPEc_T, CPEc_P, Rc, CPE_ct_T, CPE_ct_P, Rct,
+               R_0.1_EIS: average + std, for each of the 2 windows)
+    + 2 * 2   (Tau: average + std, for each of the 2 windows)
+    + 3       (Rc: delta_intra x2 + delta_inter x1)
+    + 3       (Tau: delta_intra x2 + delta_inter x1)
+    = 1 + 2 + 32 + 4 + 3 + 3 = 45 features total
+
+IMPORTANT (Windows): if you parallelize this script with joblib, wrap the
+heavy code in `if __name__ == "__main__":` (already done here).
 
 How to run:
-    python claude_strategy_data_0.py > run_log.txt 2>&1
-  (or just `python claude_strategy_data_0.py`; the script also writes its
+    python pipeline_data_0.py > run_log.txt 2>&1
+  (or just `python pipeline_data_0.py`; the script also writes its
   own timestamped log file under OUTPUT_DIR regardless of shell redirection)
 
 Everything you are likely to need to change (paths, dataset tag, run
 parameters) is in the CONFIGURATION block right below.
-
-nb_variables = 1  (Type - target tuple sur 4 périodes 96h)
-
-             --- Périodes 24h (×2 : 0-24, 24-48) ---
-             + 1*2   (NaCl : avg seulement)
-             + 8*2*2 (Rs, CPEc_T, CPEc_P, Rc, CPE_ct_T, CPE_ct_P, Rct, R_0.1_EIS : avg + std)
-             + 2*2   (Tau : avg + std)
-             + 3     (Rc  : delta_intra ×2 + delta_inter ×1)
-             + 3     (Tau : delta_intra ×2 + delta_inter ×1)
-            
-             = 1 + 2 + 32 + 4 + 3 + 3
-             = 45 features totales
 ================================================================================
 """
 
 import os
 
 # ------------------------------------------------------------------------------
-# Single-thread BLAS/OpenMP, consistent with the rest of your pipeline family
-# (harmless here since this script is sequential, but keeps behavior uniform
-# if you later add joblib parallelization to this script too).
+# Single-thread BLAS/OpenMP: avoids oversubscription when scikit-learn's
+# internal linear algebra calls would otherwise spawn their own thread pools
+# on top of the model-level loop already parallelized (or parallelizable)
+# elsewhere in the pipeline.
 # ------------------------------------------------------------------------------
 os.environ.setdefault("PYTHONWARNINGS", "ignore")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -90,9 +115,9 @@ warnings.filterwarnings("ignore")
 # CONFIGURATION — EDIT PATHS AND PARAMETERS HERE
 # ==============================================================================
 
-# Ancre tous les chemins relatifs sur l'emplacement de CE fichier plutôt que sur
-# le cwd du process (VS Code "Run Python File", terminal, notebook... peuvent
-# tous avoir un cwd différent, ce qui casse les chemins "../..." classiques).
+# Anchor all relative paths to the location of THIS file rather than to the
+# process cwd (VS Code "Run Python File", terminal, notebook... can all have
+# a different cwd, which breaks classic "../..." relative paths).
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 # ---- INPUT ----
@@ -102,7 +127,7 @@ INPUT_CSV_PATH = str(SCRIPT_DIR / "../data/EIS_metal_concatenated_data.csv")   #
 DATASET_TAG = "data_0"
 TARGET_COL  = "target_Type_t96"
 
-# ---- Search parameters (same as your original CLAUDE_STRATEGY cell) ----
+# ---- Search parameters ----
 TOP_K               = 100
 PRESCREENING_TOP_N  = 30
 LASSO_PRESCREENING  = True
@@ -129,18 +154,19 @@ def fmt_time(ts):
 
 # ==============================================================================
 # FEATURE ENGINEERING — data_0 specific
-#   Reproduces exactly the pipeline from validate_data_0.py:
-#     - t0-t48 aggregates, 2 windows (0_to_24, 24_to_48) — SAME as data_3_1.
-#       The 24_to_48 window now runs from t24_1 up to and including t48_0
-#       (previously it stopped at the last point strictly before t48, e.g. t45_0).
-#     - The extra 48h-window block (0_to_48) has been REMOVED.
-#     - NO charge-transfer exclusion here: Rct, CPE_ct_T, CPE_ct_P are kept
-#       (unlike data_3_1, which drops the charge-transfer branch entirely).
-#     - Tau = Rc * CPEc_T (coating branch), same as data_3_1.
-#     - Delta features (intra + inter period) only for Rc and Tau.
-#     - Non-temporal passthrough columns: anything not matching the temporal
-#       pattern and not containing "Type" (broader than data_3_1, which only
-#       keeps Sample_nb).
+#   Aggregates the raw per-timestamp readings into two 24h-period windows
+#   (0_to_24, 24_to_48):
+#     - The 24_to_48 window runs from t24_1 up to and including t48_0.
+#     - No feature family is excluded: Rc, Rct, CPE_ct_T, CPE_ct_P, R_0.1_EIS,
+#       etc. are all kept, since the charge-transfer branch carries useful
+#       information about the coating/metal interface.
+#     - Tau = Rc * CPEc_T (coating branch).
+#     - Delta features (intra-period and inter-period) are computed only for
+#       Rc and Tau, since these two variables are the direct drivers of the
+#       coating-type classification rule described in the report.
+#     - Non-temporal passthrough columns: any column that doesn't match the
+#       timestamped-feature naming pattern and doesn't contain "Type" is kept
+#       as-is (e.g. Sample_nb).
 # ==============================================================================
 
 def build_data_0_features(df_working, target_col):
@@ -252,7 +278,7 @@ def build_data_0_features(df_working, target_col):
 
 def main():
     # --------------------------------------------------------------------
-    # OUTPUT PATHS + LOG REDIRECTION (Tee) — same layout as your original cell
+    # OUTPUT PATHS + LOG REDIRECTION (Tee)
     # --------------------------------------------------------------------
     os.makedirs(f"{OUTPUT_DIR}/{OUTPUT_NAME}", exist_ok=True)
     os.makedirs(f"{OUTPUT_DIR}/excel", exist_ok=True)
@@ -262,7 +288,7 @@ def main():
     _xlsx_path = os.path.join(f"{OUTPUT_DIR}/excel", f"{OUTPUT_NAME}_{_timestamp}.xlsx")
 
     class _Tee:
-        """Duplique tout ce qui est ecrit (print, etc.) vers plusieurs flux."""
+        """Duplicates everything that is written (print, etc.) to multiple streams."""
         def __init__(self, *streams):
             self.streams = streams
         def write(self, data):
@@ -350,7 +376,6 @@ def main():
 
         # ----------------------------------------------------------------
         # STEP C — BUILD X / y / FEATURE MATRIX
-        #          (identical structure to your original CLAUDE_STRATEGY cell)
         # ----------------------------------------------------------------
         print("\n" + "=" * 70)
         print("STEP C — Building feature matrix and target")
@@ -371,8 +396,8 @@ def main():
         print(f"[INFO] Positive class (label=1) used for sensitivity/specificity/AUC-ROC/AUC-PR : "
               f"'{_pos_class_name}'")
 
-        # Colonnes categorielles a encoder : "Type" combine + "setup"
-        # (on exclut aussi target_col des features)
+        # Categorical columns to encode: combined "Type" + "setup"
+        # (target_col is also excluded from the features)
         cols_to_onehot = [col for col in data_0.columns
                           if ("Type" in col and col != target_col)]
         if "setup" in data_0.columns:
@@ -390,7 +415,7 @@ def main():
                 df_num[col].astype(str).str.replace(",", "."), errors="coerce"
             )
 
-        df_all = df_num  # Base de depart 100% numerique
+        df_all = df_num  # 100% numeric starting base
 
         if cat_cols:
             df_cat = df_features[cat_cols].astype(str)
@@ -407,8 +432,9 @@ def main():
         print(f"[INFO] Dataset : {DATASET_TAG}  |  {len(y)} samples  |  {len(all_features)} features")
 
         # ----------------------------------------------------------------
-        # MODELS — solver harmonization applied here (saga -> liblinear),
-        # matching what validate_data_0.py and the data_3_1 family already use.
+        # MODELS — four linear classifiers, evaluated identically via LOOCV.
+        # liblinear is used for the L1 (Lasso) solver: it handles small,
+        # low-dimensional problems like this one reliably and deterministically.
         # ----------------------------------------------------------------
         models = {
             "Ridge Classifier"        : RidgeClassifier(alpha=1.0),
@@ -420,7 +446,7 @@ def main():
         loo = LeaveOneOut()
 
         # ----------------------------------------------------------------
-        # HELPERS (identical logic to your original cell)
+        # HELPERS
         # ----------------------------------------------------------------
         def compute_metrics(y_true, y_pred, y_score):
             """Computes the full evaluation metrics suite for one LOOCV run
@@ -443,8 +469,8 @@ def main():
             # Confusion matrix forced to labels=[0, 1] so tn/fp/fn/tp are always
             # well-defined even if one class is absent from y_pred for this combo.
             tn, fp, fn, tp = confusion_matrix(y_true, y_pred, labels=[0, 1]).ravel()
-            sensitivity = tp / (tp + fn) if (tp + fn) > 0 else np.nan  # recall, classe positive (1)
-            specificity = tn / (tn + fp) if (tn + fp) > 0 else np.nan  # recall, classe negative (0)
+            sensitivity = tp / (tp + fn) if (tp + fn) > 0 else np.nan  # recall, positive class (1)
+            specificity = tn / (tn + fp) if (tn + fp) > 0 else np.nan  # recall, negative class (0)
 
             # AUC-ROC / AUC-PR needs both classes represented in y_true, which is
             # guaranteed here since y_true pools every LOOCV fold (both classes
@@ -517,7 +543,7 @@ def main():
             results   = []
             t_start   = time.time()
             t_start_s = fmt_time(t_start)
-            print(f"  Debut : {t_start_s}  |  {total} combinaisons a evaluer")
+            print(f"  Start : {t_start_s}  |  {total} combinations to evaluate")
 
             for k, combo in enumerate(combo_list, 1):
                 metrics, missed = run_loocv(list(combo), model)
@@ -533,7 +559,7 @@ def main():
             t_end     = time.time()
             t_end_s   = fmt_time(t_end)
             duration  = time.strftime("%H:%M:%S", time.gmtime(t_end - t_start))
-            print(f"  Fin   : {t_end_s}  |  Duree totale : {duration}")
+            print(f"  End   : {t_end_s}  |  Total duration : {duration}")
             return results
 
         def print_top(results, model_name, top_k):
@@ -589,7 +615,6 @@ def main():
             print(f"\nLasso prescreening...")
             scaler_pre   = StandardScaler()
             X_imp_scaled = scaler_pre.fit_transform(X_imputed)
-            # FIX: solver="saga" -> solver="liblinear"
             lasso_pre    = LogisticRegression(penalty="l1", solver="liblinear", max_iter=2000, C=1.0)
             lasso_pre.fit(X_imp_scaled, y_encoded)
             coefs     = np.abs(lasso_pre.coef_).sum(axis=0)
@@ -599,7 +624,7 @@ def main():
         selected_idx   = list(dict.fromkeys(mi_anova_idx + [i for i in lasso_idx if i not in mi_anova_idx]))
         selected_names = [all_features[i] for i in selected_idx]
 
-        print(f"\nPool final - {len(selected_idx)} features (MI+ANOVA U Lasso):")
+        print(f"\nFinal pool - {len(selected_idx)} features (MI+ANOVA U Lasso):")
         for rank, idx in enumerate(selected_idx):
             source = []
             if idx in mi_anova_idx: source.append("MI+ANOVA")
@@ -617,7 +642,7 @@ def main():
         # ----------------------------------------------------------------
         combos_2 = list(combinations(selected_idx, 2))
         print(f"\n{'=' * 65}")
-        print(f"STEP 2 - Exhaustive N=2  -  {len(combos_2)} combinaisons")
+        print(f"STEP 2 - Exhaustive N=2  -  {len(combos_2)} combinations")
         print("=" * 65)
 
         results_2 = []
@@ -636,7 +661,7 @@ def main():
         # ----------------------------------------------------------------
         combos_3 = list(combinations(selected_idx, 3))
         print(f"\n{'=' * 65}")
-        print(f"STEP 3 - Exhaustive N=3  -  {len(combos_3)} combinaisons")
+        print(f"STEP 3 - Exhaustive N=3  -  {len(combos_3)} combinations")
         print("=" * 65)
 
         results_3 = []
@@ -654,7 +679,7 @@ def main():
         # STEP 4 — BEAM SEARCH N=4 to N_MAX
         # ----------------------------------------------------------------
         print(f"\n{'=' * 65}")
-        print(f"STEP 4 - Beam Search N=4 a N={N_MAX}  (beam width={BEAM_WIDTH})")
+        print(f"STEP 4 - Beam Search N=4 to N={N_MAX}  (beam width={BEAM_WIDTH})")
         print("=" * 65)
 
         all_beam_results = {}
@@ -679,7 +704,7 @@ def main():
                                 candidate_keys[key] = tuple(sorted(key))
 
                 combo_list_beam = list(candidate_keys.values())
-                print(f"\n  N={n} - {len(beam)} beams -> {len(combo_list_beam)} candidats uniques")
+                print(f"\n  N={n} - {len(beam)} beams -> {len(combo_list_beam)} unique candidates")
 
                 res = run_loocv_with_progress(combo_list_beam, model, model_name, step_label=f"N={n}")
 
@@ -715,11 +740,11 @@ def main():
                 print(f"  {count:3d}/{TOP_K * len(models)}  {all_features[idx]}")
 
         print(f"\n{'=' * 65}")
-        print("[INFO] Pipeline complet.")
+        print("[INFO] Pipeline complete.")
         print("=" * 65)
 
         # ----------------------------------------------------------------
-        # SAUVEGARDE DES RESULTATS (CSV + Excel, pour comparaison entre pipelines)
+        # SAVING RESULTS (CSV + Excel)
         # ----------------------------------------------------------------
         def build_results_table(dataset_name):
             rows = []
@@ -749,8 +774,8 @@ def main():
             for n in range(4, N_MAX + 1):
                 for model_name in models:
                     add_rows(all_beam_results[model_name][n], f"N={n}")
-            # Classement final : MCC d'abord (metrique de reference pour classification
-            # binaire desequilibree), puis balanced accuracy et accuracy en tie-break.
+            # Final ranking: MCC first (reference metric for imbalanced binary
+            # classification), then balanced accuracy and accuracy as tie-breakers.
             return pd.DataFrame(rows).sort_values(
                 ["step", "mcc", "balanced_accuracy", "accuracy"],
                 ascending=[True, False, False, False],
@@ -769,12 +794,12 @@ def main():
                         .sort_values(["mcc", "balanced_accuracy", "accuracy"], ascending=False)
                     )
                     sheet_df.to_excel(writer, sheet_name=step, index=False)
-            print(f"[INFO] Resultats Excel ({len(step_order)} feuilles, une par etape) : {_xlsx_path}")
+            print(f"[INFO] Excel results ({len(step_order)} sheets, one per step) : {_xlsx_path}")
         except Exception as e:
-            print(f"[WARN] Export Excel impossible ({e}) - seul le CSV a ete genere.")
+            print(f"[WARN] Excel export failed ({e}) - only the CSV was generated.")
 
-        print(f"[INFO] Log texte complet : {_txt_path}")
-        print(f"[INFO] Resultats CSV     : {_csv_path}")
+        print(f"[INFO] Full text log     : {_txt_path}")
+        print(f"[INFO] CSV results       : {_csv_path}")
 
     finally:
         sys.stdout = _stdout_orig

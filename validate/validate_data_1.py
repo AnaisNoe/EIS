@@ -3,36 +3,7 @@
 VALIDATION PIPELINE — data_1 (target: target_nb_I, ordinal 0..4)
 Standalone script version (run from a terminal, NOT inside a Jupyter cell).
 
-Adapted from validate_data_0.py. Key differences, all driven by the fact that
-the target here is ORDINAL (nb_I in {0,1,2,3,4}, "how many 24h periods the
-coating stayed intact") rather than a binary nominal label:
 
-  - Models: each base estimator (Ridge/LogReg/LinearSVC/Lasso) is wrapped in
-    OrdinalClassifier (Frank & Hall 2001 cumulative binary decomposition),
-    exactly like in pipeline_data_1.py — copied verbatim below so this script
-    stays importable/picklable standalone.
-  - Ranking criterion: QWK (quadratic weighted kappa) instead of MCC. QWK is
-    the ordinal analogue of what MCC gives you for imbalanced binary/nominal
-    classification: it uses the full confusion matrix rather than just the
-    diagonal, but ADDITIONALLY penalizes errors by the *squared distance*
-    between predicted and true class — appropriate here since predicting
-    nb_I=0 when the truth is nb_I=4 is a much worse error than nb_I=3 vs 4,
-    a distinction MCC cannot express. This mirrors pipeline_data_1.py, which
-    already ranks feature combinations by QWK rather than raw accuracy.
-  - Secondary metrics (reported, never used for any selection decision):
-    accuracy, MAE, accuracy within +/-1 class, and Spearman rank correlation
-    (extra robustness check — less sensitive than QWK to the very unbalanced
-    marginal class distributions you can get with ~23-27 samples over 5
-    ordinal classes, where a couple of empty/near-empty classes in a given
-    LOOCV fold can make the kappa statistic behave oddly).
-
-Why a standalone script / IMPORTANT (Windows) / How to run:
-  Identical rationale to validate_data_0.py — see that file's docstring for
-  the full explanation of the crash-resilience checkpointing design and the
-  Windows multiprocessing guard. In short: run from a terminal, don't move
-  the heavy code out of main().
-
-    python validate_data_1.py > run_log.txt 2>&1
 
 Everything you are likely to need to change (paths, dataset tag, run
 parameters) is in the CONFIGURATION block right below.

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="580" viewBox="0 0 700 580" font-family="Arial, Helvetica, sans-serif">
+
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M1 2L8 5L1 8" fill="none" stroke="#444" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <!-- ══════════════════ TITLE ══════════════════ -->
+  <text x="350" y="24" text-anchor="middle" font-size="13" font-weight="bold" fill="#111">Data Processing and Feature Selection Pipeline</text>
+
+  <!-- ══════════════════ STEP A — accent #111 ══════════════════ -->
+  <rect x="40" y="40" width="550" height="90" rx="4" fill="#f7f7f7" stroke="#222" stroke-width="1.4"/>
+  <rect x="40" y="40" width="7"   height="90" rx="2" fill="#111"/>
+  <rect x="55" y="52" width="62"  height="17" rx="2" fill="#111"/>
+  <text x="86"  y="64" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" letter-spacing="0.8">STEP A</text>
+  <text x="130" y="68" font-size="11" font-weight="bold" fill="#111">Raw data collection and data transformation</text>
+  <text x="62"  y="87" font-size="9" fill="#555">&#9658;  23 individuals &#183; 441 candidate EIS features over 96 h</text>
+  <text x="62" y="102" font-size="9" fill="#555">&#9658;  Feature engineering: 24-hour period stats, Tau (= Rc &#215; CPEc_T), delta inter / delta intra variables</text>
+  <text x="62" y="117" font-size="9" fill="#555">&#9658;  Target vector: Type = (Type_t24, Type_t48, Type_t72, Type_t96)</text>
+
+  <!-- Arrow A -> split -->
+  <line x1="315" y1="130" x2="315" y2="152" stroke="#444" stroke-width="1.4"/>
+  <line x1="145" y1="152" x2="485" y2="152" stroke="#444" stroke-width="1.4"/>
+  <line x1="145" y1="152" x2="145" y2="168" stroke="#444" stroke-width="1.4" marker-end="url(#arr)"/>
+  <line x1="485" y1="152" x2="485" y2="168" stroke="#444" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════ STEP B data_0 — accent #444 ══════════════════ -->
+  <rect x="40"  y="168" width="210" height="96" rx="4" fill="#f7f7f7" stroke="#444" stroke-width="1.4"/>
+  <rect x="40"  y="168" width="7"   height="96" rx="2" fill="#444"/>
+  <rect x="55"  y="179" width="62"  height="17" rx="2" fill="#444"/>
+  <text x="86"  y="191" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" letter-spacing="0.8">STEP B</text>
+  <text x="130" y="196" font-size="10" font-weight="bold" fill="#111">data_0 (binary)</text>
+  <text x="55"  y="213" font-size="9" fill="#555">&#9658;  Periods 0-48 h &#183; 45 features</text>
+  <text x="55"  y="228" font-size="9" fill="#555">&#9658;  Target: Type_t96</text>
+  <text x="55"  y="243" font-size="9" fill="#555">&#9658;  Metric: MCC</text>
+  <text x="55"  y="257" font-size="9" fill="#555">&#9658;  4 linear classifiers (see box)</text>
+
+  <!-- ══════════════════ STEP B data_1 — accent #444 ══════════════════ -->
+  <rect x="380" y="168" width="210" height="96" rx="4" fill="#f7f7f7" stroke="#444" stroke-width="1.4"/>
+  <rect x="380" y="168" width="7"   height="96" rx="2" fill="#444"/>
+  <rect x="395" y="179" width="62"  height="17" rx="2" fill="#444"/>
+  <text x="426" y="191" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" letter-spacing="0.8">STEP B</text>
+  <text x="470" y="196" font-size="10" font-weight="bold" fill="#111">data_1 (ordinal)</text>
+  <text x="395" y="213" font-size="9" fill="#555">&#9658;  Periods 0-48 h &#183; 45 features</text>
+  <text x="395" y="228" font-size="9" fill="#555">&#9658;  Target: Type vector (0-4)</text>
+  <text x="395" y="243" font-size="9" fill="#555">&#9658;  Metric: QWK</text>
+  <text x="395" y="257" font-size="9" fill="#555">&#9658;  4 linear classifiers (see box)</text>
+
+  <!-- ══════════════════ Linear models box (no arrows, centered) ══════════════════ -->
+  <rect x="259" y="168" width="112" height="96" rx="4" fill="#fafafa" stroke="#999" stroke-width="1.1" stroke-dasharray="4 3"/>
+  <text x="315" y="185" text-anchor="middle" font-size="8.5" font-weight="bold" fill="#333">Linear models</text>
+  <text x="315" y="200" text-anchor="middle" font-size="8.5" fill="#555">Ridge classifier</text>
+  <text x="315" y="214" text-anchor="middle" font-size="8.5" fill="#555">Logistic L2</text>
+  <text x="315" y="228" text-anchor="middle" font-size="8.5" fill="#555">Linear SVM</text>
+  <text x="315" y="242" text-anchor="middle" font-size="8.5" fill="#555">Lasso (Log. L1)</text>
+  <text x="315" y="257" text-anchor="middle" font-size="8" fill="#999" font-style="italic">LOOCV</text>
+
+  <!-- Merge arrows B -> C -->
+  <line x1="145" y1="264" x2="145" y2="296" stroke="#444" stroke-width="1.4"/>
+  <line x1="485" y1="264" x2="485" y2="296" stroke="#444" stroke-width="1.4"/>
+  <line x1="145" y1="296" x2="485" y2="296" stroke="#444" stroke-width="1.4"/>
+  <line x1="315" y1="296" x2="315" y2="312" stroke="#444" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════ STEP C — accent #777 ══════════════════ -->
+  <rect x="40"  y="312" width="550" height="122" rx="4" fill="#f7f7f7" stroke="#777" stroke-width="1.4"/>
+  <rect x="40"  y="312" width="7"   height="122" rx="2" fill="#777"/>
+  <rect x="55"  y="324" width="62"  height="17"  rx="2" fill="#777"/>
+  <text x="86"  y="336" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" letter-spacing="0.8">STEP C</text>
+  <text x="130" y="339" font-size="11" font-weight="bold" fill="#111">Features combination research sub-pipeline</text>
+  <text x="62"  y="359" font-size="9" fill="#555">&#9658;  STEP 1 - Prescreening: MI + ANOVA Fisher &#8746; Lasso L1</text>
+  <text x="62"  y="376" font-size="9" fill="#555">&#9658;  STEP 2 - Exhaustive search of all 2-feature and 3-feature combinations &#183; LOOCV</text>
+  <text x="62"  y="393" font-size="9" fill="#555">&#9658;  STEP 3 - Beam search (width 40): extension to N = 4 and N = 5 feature combinations</text>
+  <text x="62"  y="410" font-size="9" fill="#555">&#9658;  Best combinations ranked by MCC (data_0) or QWK (data_1)</text>
+
+  <!-- Arrow C -> D -->
+  <line x1="315" y1="434" x2="315" y2="452" stroke="#444" stroke-width="1.4" marker-end="url(#arr)"/>
+
+  <!-- ══════════════════ STEP D — accent #aaa ══════════════════ -->
+  <rect x="40"  y="452" width="550" height="76" rx="4" fill="#f7f7f7" stroke="#aaa" stroke-width="1.4"/>
+  <rect x="40"  y="452" width="7"   height="76" rx="2" fill="#aaa"/>
+  <rect x="55"  y="464" width="62"  height="17" rx="2" fill="#aaa"/>
+  <text x="86"  y="476" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff" letter-spacing="0.8">STEP D</text>
+  <text x="130" y="479" font-size="11" font-weight="bold" fill="#111">Validation of the combinations</text>
+  <text x="62"  y="499" font-size="9" fill="#555">&#9658;  Permutation test (100 shuffles): null MCC / QWK distribution &#183; significance threshold p &lt; 0.05</text>
+  <text x="62"  y="514" font-size="9" fill="#555">&#9658;  Nested LOOCV (n = 23 outer folds): out-of-sample performance estimation</text>
+
+  <!-- Caption -->
+  <text x="350" y="562" text-anchor="middle" font-size="8.5" fill="#888" font-style="italic">Fig. 1 - Overview of the data processing and feature selection pipeline for EIS-based coating type prediction.</text>
+
+</svg>

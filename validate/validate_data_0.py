@@ -1,14 +1,44 @@
 """
 ================================================================================
-VALIDATION PIPELINE — data_0 (target: target_Type_t96)
-Standalone script version (run from a terminal, NOT inside a Jupyter cell).
+EIS COATING CLASSIFICATION — data_0 — VALIDATION PIPELINE
+================================================================================
 
-Why a standalone script:
-  Long runs (permutation test + nested CV can take 1h30+) combined with very
-  verbose cell output in VS Code/Jupyter can crash the notebook webview even
-  though the actual computation succeeds. Running this as a plain .py script
-  from a terminal removes that risk entirely, and checkpointing below means
-  a crash (or a manual Ctrl+C) never loses more than one small batch of work.
+WHAT THIS SCRIPT DOES
+--------------------------------------------------------------------------------
+This script validates the best feature combination found for "data_0" by the
+search pipeline (pipeline_data_0.py), using two independent checks:
+
+    1. Permutation test: the sample labels are randomly shuffled N_PERMUTATIONS
+       times, and for each shuffle a full feature-search (reduced prescreening
+       + beam search) is re-run to find the best achievable score by chance
+       alone. Comparing the real best MCC against this null distribution
+       gives a p-value: how likely is it that a result this good could arise
+       from a dataset with no real signal?
+    2. Nested cross-validation: for each of the 23 samples, that sample is
+       held out, the entire feature-search is re-run on the remaining 22
+       samples, and the resulting best model/combination is used to predict
+       the held-out sample. Pooling the predictions across all folds gives
+       an unbiased ("nested") estimate of out-of-sample MCC/accuracy — one
+       that is not inflated by having chosen the best combination on the
+       same data used to score it.
+
+Both procedures are computationally heavy (each permutation or fold re-runs
+an exhaustive/beam search), so this script parallelizes them across CPU
+cores with joblib and checkpoints progress to disk, so a run can be safely
+interrupted and resumed without losing completed work.
+
+Target: target_Type_t96 (binary: coating type at hour 96).
+
+End-to-end flow:
+    1. Load the raw EIS CSV and rebuild the data_0 feature set (same feature
+       engineering as pipeline_data_0.py).
+    2. Load the reference "real" best MCC/accuracy from the most recent
+       *_results_*.xlsx report produced by pipeline_data_0.py.
+    3. Run the permutation test (if enabled) and the nested cross-validation,
+       both checkpointed and parallelized.
+    4. Save a summary, the permutation null distribution, and the per-fold
+       nested CV results to CSV and to a multi-sheet Excel report, plus a
+       timestamped text log of the entire run.
 
 IMPORTANT (Windows): all execution happens inside main(), guarded by
 `if __name__ == "__main__":`. This is required on Windows because joblib/
@@ -76,9 +106,9 @@ warnings.filterwarnings("ignore")
 # CONFIGURATION — EDIT PATHS AND PARAMETERS HERE
 # ==============================================================================
 
-# Ancre tous les chemins relatifs sur l'emplacement de CE fichier plutôt que sur
-# le cwd du process (VS Code "Run Python File", terminal, notebook... peuvent
-# tous avoir un cwd différent, ce qui casse les chemins "../..." classiques).
+# Anchor all relative paths to the location of THIS file rather than to the
+# process cwd (VS Code "Run Python File", terminal, notebook... can all have
+# a different cwd, which breaks classic "../..." relative paths).
 SCRIPT_DIR = Path(__file__).resolve().parent
 
 # ---- INPUT ----
@@ -91,7 +121,7 @@ TARGET_COL  = "target_Type_t96"
 # ---- Where to find the already-saved *_results_*.xlsx report ----
 # (used to read the "real" best accuracy from the full exhaustive/beam search,
 #  which the permutation test / nested CV compare against)
-RESULTS_SEARCH_DIR = str(SCRIPT_DIR / "../results/metal_only/excel")     # je sors du dossier excel pour avoir les nouveaux fichiers de resultats
+RESULTS_SEARCH_DIR = str(SCRIPT_DIR / "../results/metal_only/excel")     # folder containing the search-pipeline's *_results_*.xlsx reports
 
 # ---- Where to write validation outputs (txt log, csv, xlsx) ----
 OUTPUT_DIR = str(SCRIPT_DIR / "../validation_results/data_0")
@@ -363,8 +393,8 @@ def load_real_best_metrics(dataset_tag, search_dir):
                 continue
             if "mcc" not in df.columns:
                 raise KeyError(
-                    f"Sheet '{sheet}' in '{latest}' has no 'mcc' column. This results file was "
-                    f"likely produced before the MCC-based ranking was added to the pipeline — "
+                    f"Sheet '{sheet}' in '{latest}' has no 'mcc' column. This results file is "
+                    f"not compatible with this validation script — "
                     f"rerun pipeline_data_0.py to regenerate it before validating."
                 )
             row = df.loc[df["mcc"].idxmax()]
@@ -400,12 +430,12 @@ def permutation_test_checkpointed(X_imp, y_arr, models_dict, task, valid_vals, r
     remaining = [i for i in range(n_permutations) if i not in done]
 
     n_workers = effective_n_jobs(n_jobs)
-    print(f"  n_jobs effectif = {n_workers} (sur {os.cpu_count()} coeurs dispo)")
-    print(f"  {len(done)} permutations deja calculees, {len(remaining)} restantes.")
+    print(f"  Effective n_jobs = {n_workers} (out of {os.cpu_count()} cores available)")
+    print(f"  {len(done)} permutations already computed, {len(remaining)} remaining.")
 
     t_start = time.time()
     t_start_s = fmt_time(t_start)
-    print(f"  Debut : {t_start_s}  |  batch_size={batch_size}  |  n_jobs={n_jobs}")
+    print(f"  Start : {t_start_s}  |  batch_size={batch_size}  |  n_jobs={n_jobs}")
 
     for batch_start in range(0, len(remaining), batch_size):
         batch_indices = remaining[batch_start:batch_start + batch_size]
@@ -425,13 +455,13 @@ def permutation_test_checkpointed(X_imp, y_arr, models_dict, task, valid_vals, r
         n_done_total = len(done)
         elapsed_total = time.time() - t_start
         eta = (elapsed_total / n_done_total) * (n_permutations - n_done_total) if n_done_total else 0
-        print(f"  [Checkpoint] {n_done_total}/{n_permutations} permutations sauvegardees "
-              f"(batch de {len(batch_indices)} en {dt_batch:.1f}s)  |  "
-              f"ETA restante ~ {time.strftime('%H:%M:%S', time.gmtime(eta))}")
+        print(f"  [Checkpoint] {n_done_total}/{n_permutations} permutations saved "
+              f"(batch of {len(batch_indices)} in {dt_batch:.1f}s)  |  "
+              f"remaining ETA ~ {time.strftime('%H:%M:%S', time.gmtime(eta))}")
 
     t_end = time.time()
     duration = time.strftime("%H:%M:%S", time.gmtime(t_end - t_start))
-    print(f"  Fin   : {fmt_time(t_end)}  |  Duree totale (cette execution) : {duration}")
+    print(f"  End   : {fmt_time(t_end)}  |  Total duration (this run) : {duration}")
 
     null_mccs = np.array([done[i]["mcc"] for i in range(n_permutations)])
     null_accs = np.array([done[i]["accuracy"] for i in range(n_permutations)])
@@ -475,10 +505,10 @@ def nested_cv_checkpointed(X_imp, y_arr, sample_ids_arr, models_dict, task, vali
     remaining = [f for f in range(1, n_folds + 1) if f not in done]
 
     n_workers = effective_n_jobs(n_jobs)
-    print(f"  n_jobs effectif = {n_workers}  |  {len(done)} folds deja calcules, {len(remaining)} restants.")
+    print(f"  Effective n_jobs = {n_workers}  |  {len(done)} folds already computed, {len(remaining)} remaining.")
 
     t_start = time.time()
-    print(f"  Debut : {fmt_time(t_start)}  |  {n_folds} folds (LOOCV) au total")
+    print(f"  Start : {fmt_time(t_start)}  |  {n_folds} folds (LOOCV) total")
 
     for batch_start in range(0, len(remaining), batch_size):
         batch_fold_nums = remaining[batch_start:batch_start + batch_size]
@@ -496,8 +526,8 @@ def nested_cv_checkpointed(X_imp, y_arr, sample_ids_arr, models_dict, task, vali
         _save_nested_checkpoint(done)
 
         dt_batch = time.time() - t_batch
-        print(f"  [Checkpoint] {len(done)}/{n_folds} folds sauvegardes "
-              f"(batch de {len(batch_fold_nums)} en {dt_batch:.1f}s)")
+        print(f"  [Checkpoint] {len(done)}/{n_folds} folds saved "
+              f"(batch of {len(batch_fold_nums)} in {dt_batch:.1f}s)")
         for fold_num in batch_fold_nums:
             r = done[fold_num]
             if r["y_pred"] is None:
@@ -510,7 +540,7 @@ def nested_cv_checkpointed(X_imp, y_arr, sample_ids_arr, models_dict, task, vali
 
     t_end = time.time()
     duration = time.strftime("%H:%M:%S", time.gmtime(t_end - t_start))
-    print(f"  Fin   : {fmt_time(t_end)}  |  Duree totale (cette execution) : {duration}")
+    print(f"  End   : {fmt_time(t_end)}  |  Total duration (this run) : {duration}")
 
     y_true_all, y_pred_all, chosen = [], [], []
     for fold_num in range(1, n_folds + 1):
