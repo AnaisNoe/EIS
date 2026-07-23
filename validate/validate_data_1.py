@@ -1,9 +1,63 @@
 """
 ================================================================================
-VALIDATION PIPELINE — data_1 (target: target_nb_I, ordinal 0..4)
-Standalone script version (run from a terminal, NOT inside a Jupyter cell).
+EIS COATING CLASSIFICATION — data_1 — VALIDATION PIPELINE
+================================================================================
 
+WHAT THIS SCRIPT DOES
+--------------------------------------------------------------------------------
+This script validates the best feature combination found for "data_1" by the
+search pipeline (pipeline_data_1.py), using two independent checks:
 
+    1. Permutation test: the sample labels are randomly shuffled N_PERMUTATIONS
+       times, and for each shuffle a full feature-search (reduced prescreening
+       + beam search) is re-run to find the best achievable score by chance
+       alone. Comparing the real best QWK against this null distribution
+       gives a p-value: how likely is it that a result this good could arise
+       from a dataset with no real signal?
+    2. Nested cross-validation: for each sample, that sample is held out, the
+       entire feature-search is re-run on the remaining samples, and the
+       resulting best model/combination is used to predict the held-out
+       sample. Pooling the predictions across all folds gives an unbiased
+       ("nested") estimate of out-of-sample QWK/accuracy — one that is not
+       inflated by having chosen the best combination on the same data used
+       to score it.
+
+Both procedures are computationally heavy (each permutation or fold re-runs
+an exhaustive/beam search), so this script parallelizes them across CPU
+cores with joblib and checkpoints progress to disk, so a run can be safely
+interrupted and resumed without losing completed work.
+
+Target: target_nb_I (ordinal, 0..4 — see pipeline_data_1.py for the full
+definition of nb_I and the I...I D...D monotonicity constraint). The same
+OrdinalClassifier (cumulative binary decomposition, Frank & Hall, 2001) and
+the same feature engineering as the search pipeline are used here, so that
+validation measures the performance of the exact model architecture that
+was searched over.
+
+End-to-end flow:
+    1. Load the raw EIS CSV and rebuild the data_1 feature set and ordinal
+       target (same feature engineering and target construction as
+       pipeline_data_1.py).
+    2. Load the reference "real" best QWK/accuracy/MAE from the most recent
+       *_results_*.xlsx report produced by pipeline_data_1.py.
+    3. Run the permutation test (if enabled) and the nested cross-validation,
+       both checkpointed and parallelized.
+    4. Save a summary, the permutation null distribution, and the per-fold
+       nested CV results to CSV and to a multi-sheet Excel report, plus a
+       timestamped text log of the entire run.
+
+IMPORTANT (Windows): all execution happens inside main(), guarded by
+`if __name__ == "__main__":`. This is required on Windows because joblib/
+multiprocessing spawns worker processes that re-import this module from
+scratch — without the guard, every worker would re-run the entire script
+(including launching its own Parallel(...) call), causing a runaway process
+explosion that crashes natively. Do not move the heavy code back to module
+level.
+
+How to run:
+    python validate_data_1.py > run_log.txt 2>&1
+  (or just `python validate_data_1.py`, the script also writes its own
+  timestamped log file under OUTPUT_DIR regardless of shell redirection)
 
 Everything you are likely to need to change (paths, dataset tag, run
 parameters) is in the CONFIGURATION block right below.
@@ -13,7 +67,11 @@ parameters) is in the CONFIGURATION block right below.
 import os
 
 # ------------------------------------------------------------------------------
-# Single-thread BLAS/OpenMP, consistent with the rest of the pipeline family.
+# Force every BLAS/OpenMP library (used internally by numpy/scikit-learn) to
+# use a single thread per process. Without this, each joblib worker process
+# ALSO tries to spawn its own thread pool for linear algebra ops, which
+# oversubscribes threads massively once several workers run in parallel.
+# This must be set before numpy is imported.
 # ------------------------------------------------------------------------------
 os.environ.setdefault("PYTHONWARNINGS", "ignore")
 os.environ.setdefault("OMP_NUM_THREADS", "1")
@@ -59,14 +117,14 @@ INPUT_CSV_PATH = str(SCRIPT_DIR / "../data/EIS_metal_concatenated_data.csv")   #
 
 # ---- Dataset identity ----
 DATASET_TAG = "data_1"
-TARGET_COL  = "target_nb_I"        # cible ordinale : nb de periodes "I" (0..4)
+TARGET_COL  = "target_nb_I"        # ordinal target: number of "I" periods (0..4)
 
-# ---- Colonnes Type brutes utilisees pour construire la cible ordinale ----
-# Doit rester en phase avec RAW_TYPE_COLS dans pipeline_data_1.py.
+# ---- Raw Type columns used to build the ordinal target ----
+# Must match RAW_TYPE_COLS in pipeline_data_1.py.
 RAW_TYPE_COLS = ["Type_t24_0", "Type_t48_0", "Type_t72_0", "Type_t96"]
 N_CLASSES     = len(RAW_TYPE_COLS) + 1     # nb_I in {0,1,2,3,4} -> 5 classes
 
-# Meme politique que pipeline_data_1.py pour les sequences non-monotones.
+# Same policy as pipeline_data_1.py for non-monotonic sequences.
 DROP_INVALID_SEQUENCES = True
 
 # ---- Where to find the already-saved *_results_*.xlsx report ----
@@ -120,9 +178,10 @@ _nested_checkpoint_path = _checkpoint_dir / f"{DATASET_TAG}_nested_cv_checkpoint
 
 
 # ==============================================================================
-# ORDINAL MODEL — decomposition binaire cumulative (Frank & Hall, 2001)
-#   Copie verbatim de pipeline_data_1.py : doit rester identique pour que la
-#   validation porte sur exactement le meme modele que la recherche.
+# ORDINAL MODEL — cumulative binary decomposition (Frank & Hall, 2001)
+#   This mirrors the OrdinalClassifier used by the search pipeline
+#   (pipeline_data_1.py) exactly, so that validation measures the
+#   performance of the same model architecture that was searched over.
 # ==============================================================================
 
 class OrdinalClassifier(BaseEstimator, ClassifierMixin):
@@ -136,8 +195,8 @@ class OrdinalClassifier(BaseEstimator, ClassifierMixin):
         for k in range(1, self.n_classes):
             y_bin = (y >= k).astype(int)
             if len(np.unique(y_bin)) < 2:
-                # Fold degenere (toutes les valeurs du meme cote du seuil k) :
-                # on retombe sur un classifieur constant plutot que de planter.
+                # Degenerate fold (all values on the same side of threshold k):
+                # fall back to a constant classifier instead of crashing.
                 clf = DummyClassifier(strategy="constant", constant=int(y_bin[0]))
             else:
                 clf = clone(self.base_estimator)
@@ -175,9 +234,9 @@ def prescreen_features(X_imp, y_arr, top_n, use_lasso, random_state=42):
     lasso_idx = []
     if use_lasso:
         X_scaled = StandardScaler().fit_transform(X_imp)
-        # liblinear ne supporte que le binaire/OvR implicite ; sur sklearn recent
-        # (>=1.8) il refuse explicitement le multiclasse (nb_I a 5 classes) avec
-        # un ValueError. saga gere nativement le multinomial + penalite l1.
+        # liblinear only supports binary/implicit OvR; recent scikit-learn
+        # (>=1.8) explicitly rejects multiclass targets (nb_I has 5 classes)
+        # with a ValueError. saga natively supports multinomial + L1 penalty.
         lasso = LogisticRegression(solver="saga", l1_ratio=1, max_iter=3000, C=1.0, tol=1e-3)
         lasso.fit(X_scaled, y_enc)
         coefs = np.abs(lasso.coef_).sum(axis=0)
@@ -415,11 +474,11 @@ def permutation_test_checkpointed(X_imp, y_arr, models_dict, real_best_qwk,
     remaining = [i for i in range(n_permutations) if i not in done]
 
     n_workers = effective_n_jobs(n_jobs)
-    print(f"  n_jobs effectif = {n_workers} (sur {os.cpu_count()} coeurs dispo)")
-    print(f"  {len(done)} permutations deja calculees, {len(remaining)} restantes.")
+    print(f"  Effective n_jobs = {n_workers} (out of {os.cpu_count()} cores available)")
+    print(f"  {len(done)} permutations already computed, {len(remaining)} remaining.")
 
     t_start = time.time()
-    print(f"  Debut : {fmt_time(t_start)}  |  batch_size={batch_size}  |  n_jobs={n_jobs}")
+    print(f"  Start : {fmt_time(t_start)}  |  batch_size={batch_size}  |  n_jobs={n_jobs}")
 
     for batch_start in range(0, len(remaining), batch_size):
         batch_indices = remaining[batch_start:batch_start + batch_size]
@@ -438,13 +497,13 @@ def permutation_test_checkpointed(X_imp, y_arr, models_dict, real_best_qwk,
         n_done_total = len(done)
         elapsed_total = time.time() - t_start
         eta = (elapsed_total / n_done_total) * (n_permutations - n_done_total) if n_done_total else 0
-        print(f"  [Checkpoint] {n_done_total}/{n_permutations} permutations sauvegardees "
-              f"(batch de {len(batch_indices)} en {dt_batch:.1f}s)  |  "
-              f"ETA restante ~ {time.strftime('%H:%M:%S', time.gmtime(eta))}")
+        print(f"  [Checkpoint] {n_done_total}/{n_permutations} permutations saved "
+              f"(batch of {len(batch_indices)} in {dt_batch:.1f}s)  |  "
+              f"remaining ETA ~ {time.strftime('%H:%M:%S', time.gmtime(eta))}")
 
     t_end = time.time()
     duration = time.strftime("%H:%M:%S", time.gmtime(t_end - t_start))
-    print(f"  Fin   : {fmt_time(t_end)}  |  Duree totale (cette execution) : {duration}")
+    print(f"  End   : {fmt_time(t_end)}  |  Total duration (this run) : {duration}")
 
     null_qwks     = np.array([done[i]["qwk"] for i in range(n_permutations)])
     null_accs     = np.array([done[i]["accuracy"] for i in range(n_permutations)])
@@ -494,10 +553,10 @@ def nested_cv_checkpointed(X_imp, y_arr, sample_ids_arr, models_dict,
     remaining = [f for f in range(1, n_folds + 1) if f not in done]
 
     n_workers = effective_n_jobs(n_jobs)
-    print(f"  n_jobs effectif = {n_workers}  |  {len(done)} folds deja calcules, {len(remaining)} restants.")
+    print(f"  Effective n_jobs = {n_workers}  |  {len(done)} folds already computed, {len(remaining)} remaining.")
 
     t_start = time.time()
-    print(f"  Debut : {fmt_time(t_start)}  |  {n_folds} folds (LOOCV) au total")
+    print(f"  Start : {fmt_time(t_start)}  |  {n_folds} folds (LOOCV) total")
 
     for batch_start in range(0, len(remaining), batch_size):
         batch_fold_nums = remaining[batch_start:batch_start + batch_size]
@@ -514,8 +573,8 @@ def nested_cv_checkpointed(X_imp, y_arr, sample_ids_arr, models_dict,
         _save_nested_checkpoint(done)
 
         dt_batch = time.time() - t_batch
-        print(f"  [Checkpoint] {len(done)}/{n_folds} folds sauvegardes "
-              f"(batch de {len(batch_fold_nums)} en {dt_batch:.1f}s)")
+        print(f"  [Checkpoint] {len(done)}/{n_folds} folds saved "
+              f"(batch of {len(batch_fold_nums)} in {dt_batch:.1f}s)")
         for fold_num in batch_fold_nums:
             r = done[fold_num]
             if r["y_pred"] is None:
@@ -529,7 +588,7 @@ def nested_cv_checkpointed(X_imp, y_arr, sample_ids_arr, models_dict,
 
     t_end = time.time()
     duration = time.strftime("%H:%M:%S", time.gmtime(t_end - t_start))
-    print(f"  Fin   : {fmt_time(t_end)}  |  Duree totale (cette execution) : {duration}")
+    print(f"  End   : {fmt_time(t_end)}  |  Total duration (this run) : {duration}")
 
     y_true_all, y_pred_all, chosen = [], [], []
     for fold_num in range(1, n_folds + 1):
@@ -591,12 +650,13 @@ def build_fold_table(y_true_all, y_pred_all, sample_ids_arr, chosen, all_feature
 
 
 # ==============================================================================
-# FEATURE ENGINEERING — data_1 specific (copie de pipeline_data_1.py, y compris
-# la fenetre 24_to_48 etendue jusqu'a t48_0 inclus)
+# FEATURE ENGINEERING — data_1 specific. Mirrors pipeline_data_1.py exactly,
+# including the 24_to_48 window extending up to and including t48_0.
 # ==============================================================================
 
 def build_data_1_features(df_working, target_col):
-    """Feature engineering pour data_1 (identique a data_0, cible ordinale en plus)."""
+    """Builds the 24h-period aggregate feature set for data_1 and attaches
+    the ordinal target nb_I. Mirrors pipeline_data_1.py."""
     column_pattern = re.compile(r"^(.*)_t(\d+)(?:_(\d+))?$")
 
     # --- Tau computation (coating branch: Rc x CPEc_T) ---
@@ -690,22 +750,23 @@ def build_data_1_features(df_working, target_col):
     data_1 = df_final.copy()
 
     data_1[target_col], seq_str = build_nb_I_target(df_working)
-    data_1["_sequence_str"] = seq_str  # purement informatif, jamais utilise comme feature
+    data_1["_sequence_str"] = seq_str  # purely informational, never used as a feature
 
     return data_1
 
 
 def build_nb_I_target(df_working, raw_type_cols=None, drop_invalid=None):
-    """Construit la cible ordinale nb_I a partir des colonnes Type_t24/t48/t72/t96.
-    Copie de pipeline_data_1.py — voir ce fichier pour la documentation complete."""
+    """Builds the ordinal target nb_I from the Type_t24/t48/t72/t96 columns.
+    Mirrors pipeline_data_1.py — see that file for the full documentation
+    of the monotonicity constraint and target construction."""
     raw_type_cols = raw_type_cols or RAW_TYPE_COLS
     drop_invalid  = DROP_INVALID_SEQUENCES if drop_invalid is None else drop_invalid
 
     missing = [c for c in raw_type_cols if c not in df_working.columns]
     if missing:
         raise RuntimeError(
-            f"[ERROR] Colonnes cible manquantes dans les donnees brutes : {missing}. "
-            f"Verifie RAW_TYPE_COLS dans la CONFIGURATION."
+            f"[ERROR] Missing target columns in the raw data: {missing}. "
+            f"Check RAW_TYPE_COLS in the CONFIGURATION."
         )
 
     type_matrix = df_working[raw_type_cols].astype(str).apply(lambda s: s.str.strip().str.upper())
@@ -713,7 +774,7 @@ def build_nb_I_target(df_working, raw_type_cols=None, drop_invalid=None):
     invalid_values = set(type_matrix.values.ravel()) - {"I", "D"}
     if invalid_values:
         raise RuntimeError(
-            f"[ERROR] Valeurs inattendues dans les colonnes Type (attendu 'I'/'D') : {invalid_values}"
+            f"[ERROR] Unexpected values in the Type columns (expected 'I'/'D'): {invalid_values}"
         )
 
     is_I = (type_matrix == "I").astype(int)
@@ -727,15 +788,15 @@ def build_nb_I_target(df_working, raw_type_cols=None, drop_invalid=None):
     n_invalid = (~valid_mask).sum()
     if n_invalid > 0:
         sample_col = "Sample_nb" if "Sample_nb" in df_working.columns else None
-        print(f"\n[WARN] {n_invalid} echantillon(s) violent la contrainte de monotonie I...I D...D :")
+        print(f"\n[WARN] {n_invalid} sample(s) violate the I...I D...D monotonicity constraint:")
         for idx in np.where(~valid_mask)[0]:
             sid = df_working[sample_col].iloc[idx] if sample_col else idx
-            print(f"    Sample_nb={sid}  sequence={seq_str.iloc[idx]}  (attendu: prefixe de I puis suffixe de D)")
+            print(f"    Sample_nb={sid}  sequence={seq_str.iloc[idx]}  (expected: prefix of I then suffix of D)")
         if drop_invalid:
-            print("[WARN] -> ces echantillons seront retires du dataset (DROP_INVALID_SEQUENCES=True).")
+            print("[WARN] -> these samples will be removed from the dataset (DROP_INVALID_SEQUENCES=True).")
             nb_I = nb_I.where(valid_mask)
         else:
-            print("[WARN] -> ces echantillons sont conserves tels quels (DROP_INVALID_SEQUENCES=False).")
+            print("[WARN] -> these samples are kept as-is (DROP_INVALID_SEQUENCES=False).")
 
     return nb_I, seq_str
 
@@ -828,13 +889,13 @@ def main():
         data_1[TARGET_COL] = data_1[TARGET_COL].astype(int)
         n_after = len(data_1)
         if n_after < n_before:
-            print(f"[INFO] {n_before - n_after} echantillon(s) retire(s) (sequence Type invalide).")
+            print(f"[INFO] {n_before - n_after} sample(s) removed (invalid Type sequence).")
 
         print(f"[INFO] Feature engineering complete. Shape: {data_1.shape}")
-        print(f"[INFO] Distribution de la cible ordinale ({TARGET_COL}) :")
+        print(f"[INFO] Distribution of the ordinal target ({TARGET_COL}):")
         dist = data_1[TARGET_COL].value_counts().sort_index()
         for k, count in dist.items():
-            print(f"    nb_I={k}  ({decode_nb_I(k)})  ->  {count} echantillon(s)")
+            print(f"    nb_I={k}  ({decode_nb_I(k)})  ->  {count} sample(s)")
 
         # ----------------------------------------------------------------
         # STEP C — BUILD X / y / FEATURE MATRIX
@@ -877,7 +938,7 @@ def main():
         ).values
 
         print(f"[INFO] Dataset : {DATASET_TAG}  |  {len(y)} samples  |  {len(all_features)} features  "
-              f"|  {N_CLASSES} classes ordinales")
+              f"|  {N_CLASSES} ordinal classes")
 
         base_models = {
             "Ridge Classifier"        : RidgeClassifier(alpha=1.0),
