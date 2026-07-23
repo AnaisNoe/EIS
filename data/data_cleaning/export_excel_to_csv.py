@@ -1,11 +1,28 @@
 # -*- coding: utf-8 -*-
 """
-Script to extract Excel sheets to CSV files
-This script takes an Excel file (.xlsx or .xls) and exports each sheet 
-into a separate CSV file.
+================================================================================
+EIS COATING CLASSIFICATION — EXCEL-TO-CSV EXPORT
+================================================================================
+
+WHAT THIS SCRIPT DOES
+--------------------------------------------------------------------------------
+Takes the raw Excel workbook containing one sheet per coating sample and
+exports every sheet to its own CSV file. This is the first step of the raw
+data pipeline: it produces the per-sample CSV files that
+concatenate_csv_files.py then combines into a single wide-format dataset.
+
+Sheet names that start with a number are zero-padded to 3 digits (e.g. sheet
+"7_2021-03-01" becomes file "007_2021-03-01.csv") so that the resulting files
+sort in chronological/numeric order regardless of the operating system's
+filename sorting rules.
 
 Prerequisites:
     pip install pandas openpyxl
+
+How to run:
+    python export_excel_to_csv.py
+  Edit INPUT_FILE and OUTPUT_FOLDER below to point at your own data.
+================================================================================
 """
 
 import os
@@ -50,10 +67,9 @@ def extract_csv_from_excel(excel_path, output_folder=None, separator=';', encodi
             # Read the specific sheet
             df = pd.read_excel(excel_path, sheet_name=sheet_name)
             
-            # --- MODIFICATION ICI ---
-            # On détecte les nombres au début du nom de la feuille et on force 3 chiffres
+            # Zero-pad any leading number in the sheet name to 3 digits, so
+            # filenames sort correctly (e.g. "7_..." -> "007_...").
             padded_sheet_name = re.sub(r'^(\d+)', lambda m: m.group(1).zfill(3), sheet_name)
-            # ------------------------
             
             # Clean the sheet name to use as a file name (remove forbidden characters)
             clean_file_name = "".join([c for c in padded_sheet_name if c.isalpha() or c.isdigit() or c in ' _-']).rstrip()

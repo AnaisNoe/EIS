@@ -1,14 +1,46 @@
+"""
+================================================================================
+EIS COATING CLASSIFICATION — UNIT TESTS FOR concatenate_csv_files.py (FULL REAL DATASET)
+================================================================================
+
+WHAT THIS SCRIPT DOES
+--------------------------------------------------------------------------------
+Runs process_and_concat_csvs() (concatenate_csv_files.py) on the entire real
+input folder and checks the output against the raw files themselves, cell by
+cell. Unlike unit_tests_data.py (synthetic data) and unit_tests_real_data.py
+(two hand-picked real samples), this test is exhaustive: it re-derives the
+expected output directly from every raw CSV in INPUT_FOLDER and compares it
+against the actual concatenated output, so any discrepancy on any sample or
+any feature/timestamp is caught.
+
+Checks performed:
+    - Every input file produced exactly one output row, and no file is
+      missing from the output.
+    - The output is in wide format (one row per sample).
+    - The 96h time filter and the 96h duplicate-row rule were both applied
+      correctly.
+    - The baseline columns (t0) are present.
+    - Every single value in every raw file matches the corresponding cell
+      in the concatenated output exactly (numeric values compared with a
+      tolerance, text values compared as-is).
+
+Edit INPUT_FOLDER below to point at your own raw CSV folder before running.
+
+How to run:
+    pytest unit_tests_all_real_data.py
+================================================================================
+"""
 import pytest
 import pandas as pd
 import os
 import glob
 import re
 
-# Replace 'your_script_name' with the name of your main Python script (without .py)
+# Imports the function under test from concatenate_csv_files.py
 from concatenate_csv_files import process_and_concat_csvs
 
-# Your actual paths
-INPUT_FOLDER = "../raw_csv_files_full"  # Path to the folder containing your CSV files
+# Paths for this test run
+INPUT_FOLDER = "../raw_csv_files_full"  # Path to the folder containing the raw CSV files
 OUTPUT_FILE = "../EIS_full_concatenated_data_test.csv"
 
 def test_all_real_data_processing():

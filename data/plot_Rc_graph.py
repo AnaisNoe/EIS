@@ -1,12 +1,27 @@
 """
-Plot Rc (Coating Resistance) vs Time for each sample in the EIS dataset.
-- Individual PNG per sample (named by Sample_nb)
-- One combined figure with all samples
+================================================================================
+EIS COATING CLASSIFICATION — Rc (COATING RESISTANCE) PLOTS
+================================================================================
+
+WHAT THIS SCRIPT DOES
+--------------------------------------------------------------------------------
+Plots coating resistance (Rc) versus time for every sample in the wide-format
+EIS dataset (the same CSV consumed by the feature-engineering pipeline), so
+the raw Rc trajectories can be inspected visually alongside the coating
+type (Intact/Defective) at each timestamp.
+
+For every sample, the script produces:
+    - One individual PNG plot (Rc vs time, log-scale y-axis, points colored
+      by coating type at each timestamp), named after the sample.
+    - One combined figure showing all samples side by side in a grid.
+    - A print-ready version of that combined figure, split across 2 A4
+      portrait pages with larger fonts/markers for legibility on paper.
 
 Usage:
-    python plot_Rc.py                                  → prompts for CSV and output folder
-    python plot_Rc.py data.csv                         → prompts for output folder
-    python plot_Rc.py data.csv ./my_output_folder      → fully non-interactive
+    Edit CSV_PATH and OUTPUT_DIR at the bottom of this file (in the
+    `if __name__ == "__main__":` block) to point at your own data, then run:
+        python plot_Rc_graph.py
+================================================================================
 """
 
 import sys
@@ -278,13 +293,13 @@ def main(csv_path, output_dir):
 
 
 if __name__ == "__main__":
-    # ── À MODIFIER ────────────────────────────────────────────────────────────
-    CSV_PATH   = "EIS_metal_concatenated_data.csv"   # chemin vers le fichier CSV
-    OUTPUT_DIR = "../graphes/graphs_Rc_metal"                              # dossier de sortie
+    # ── EDIT THESE TWO PATHS ────────────────────────────────────────────────
+    CSV_PATH   = "EIS_metal_concatenated_data.csv"   # path to the input CSV file
+    OUTPUT_DIR = "../graphes/graphs_Rc_metal"        # output folder for the plots
     # ─────────────────────────────────────────────────────────────────────────
 
     if not os.path.isfile(CSV_PATH):
-        print(f"Erreur : fichier introuvable → {CSV_PATH}")
+        print(f"Error: file not found -> {CSV_PATH}")
         sys.exit(1)
 
     main(CSV_PATH, OUTPUT_DIR)

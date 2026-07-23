@@ -1,25 +1,45 @@
+"""
+================================================================================
+EIS COATING CLASSIFICATION — UNIT TESTS FOR concatenate_csv_files.py (SYNTHETIC DATA)
+================================================================================
+
+WHAT THIS SCRIPT DOES
+--------------------------------------------------------------------------------
+Unit tests for process_and_concat_csvs() (concatenate_csv_files.py) using a
+small, hand-crafted CSV with known values, so every business rule can be
+checked against an exact expected output rather than real (and much larger)
+data. The synthetic input file exercises:
+    - Trailing empty columns (extra semicolons at the end of each line)
+    - A timestamp beyond 96h (must be filtered out)
+    - A duplicated timestamp that must be kept with _0 / _1 suffixes (24h)
+    - A duplicated timestamp where only the first occurrence must be kept
+      and must NOT receive a suffix (96h)
+
+How to run:
+    pytest unit_tests_data.py
+================================================================================
+"""
 import pytest
 import pandas as pd
 import os
 
-# Import the function from your main script. 
-# Replace 'your_script_name' with the actual name of your Python file (without .py)
+# Imports the function under test from concatenate_csv_files.py
 from concatenate_csv_files import process_and_concat_csvs
 
 @pytest.fixture
 def setup_dummy_csvs(tmp_path):
     """
-    Crée un fichier CSV temporaire simulant toutes vos contraintes :
-    - Des virgules (points-virgules) en trop à la fin des lignes
-    - Des données qui dépassent 96h (à ignorer)
-    - Des doublons classiques à conserver avec suffixes (ex: 24h)
-    - Des doublons sur 96h dont on ne veut garder que le premier
+    Creates a temporary CSV file exercising every business rule under test:
+    - Trailing extra semicolons at the end of each line
+    - Data beyond 96h (must be filtered out)
+    - Regular duplicate timestamps to keep, with suffixes (e.g. 24h)
+    - Duplicate timestamps at 96h, of which only the first must be kept
     """
     input_dir = tmp_path / "inputs"
     input_dir.mkdir()
     output_file = tmp_path / "output.csv"
     
-    # Données fictives avec des valeurs exactes pour tester l'intégrité
+    # Dummy data with exact values, used to check data integrity end-to-end
     csv_content = """Time (h);[NaCl];Rs;CPEc T;CPEc P;Rc;CPE ct T;CPE ct P;Rct;R 0.1 EIS;Type;;;
     0;0.5;11.9;4e-10;0.97;1436;0.0;0.0;0.0;1992;D;;;
     24;0.5;10.0;5e-10;0.94;4508;5e-8;0.69;7075;1690;D;;;
@@ -38,58 +58,57 @@ def setup_dummy_csvs(tmp_path):
 def test_data_processing_rules(setup_dummy_csvs):
     input_dir, output_file = setup_dummy_csvs
     
-    # 1. Exécution de votre fonction de nettoyage
+    # 1. Run the function under test
     process_and_concat_csvs(str(input_dir), str(output_file))
     
-    # 2. Chargement du fichier généré pour le vérifier
-    assert output_file.exists(), "Le fichier de sortie n'a pas été créé par la fonction."
+    # 2. Load the generated file to check it
+    assert output_file.exists(), "The output file was not created by the function."
     df_out = pd.read_csv(output_file, sep=';')
     
     # ---------------------------------------------------------
-    # --- VÉRIFICATIONS STRUCTURELLES ET RÈGLES MÉTIER --------
+    # --- STRUCTURAL AND BUSINESS-RULE VERIFICATIONS -----------
     # ---------------------------------------------------------
     
-    # A. Structure de base (Wide format)
-    assert len(df_out) == 1, "Le fichier final doit avoir exactement une ligne par sample."
-    assert df_out['Sample_nb'].iloc[0] == "sample_1", "Le nom du sample doit être extrait du nom du fichier."
+    # A. Basic structure (wide format)
+    assert len(df_out) == 1, "The output file must have exactly one row per sample."
+    assert df_out['Sample_nb'].iloc[0] == "sample_1", "The sample name must be extracted from the filename."
     
-    # B. Filtre des heures > 96
-    assert 'Rs_t105' not in df_out.columns, "Toutes les données au-delà de 96h doivent être exclues."
+    # B. Filtering of timestamps beyond 96h
+    assert 'Rs_t105' not in df_out.columns, "All data beyond 96h must be excluded."
     
-    # C. Gestion stricte du doublon de 96h
-    assert 'Rs_t96' in df_out.columns, "La première ligne de 96h doit être conservée sous le nom t96."
-    assert 'Rs_t96_0' not in df_out.columns, "Le suffixe _0 ne doit pas être utilisé pour 96h."
-    assert 'Rs_t96_1' not in df_out.columns, "La deuxième ligne de 96h doit être totalement supprimée."
+    # C. Strict handling of the 96h duplicate
+    assert 'Rs_t96' in df_out.columns, "The first 96h row must be kept, named t96."
+    assert 'Rs_t96_0' not in df_out.columns, "The _0 suffix must not be used for the 96h timestamp."
+    assert 'Rs_t96_1' not in df_out.columns, "The second 96h row must be dropped entirely."
     
-    # D. Gestion des doublons classiques (ex: 24h)
-    assert 'Rs_t24_0' in df_out.columns, "Le premier passage à 24h doit être nommé t24_0."
-    assert 'Rs_t24_1' in df_out.columns, "Le deuxième passage à 24h doit être nommé t24_1."
+    # D. Handling of regular duplicates (e.g. 24h)
+    assert 'Rs_t24_0' in df_out.columns, "The first 24h occurrence must be named t24_0."
+    assert 'Rs_t24_1' in df_out.columns, "The second 24h occurrence must be named t24_1."
     
-    # E. Renommage propre des colonnes
-    assert 'NaCl_t0' in df_out.columns, "La colonne '[NaCl]' doit être renommée en 'NaCl'."
-    assert 'R_0.1_EIS_t0' in df_out.columns, "La colonne 'R 0.1 EIS' doit être correctement formatée avec des underscores."
+    # E. Clean column renaming
+    assert 'NaCl_t0' in df_out.columns, "The '[NaCl]' column must be renamed to 'NaCl'."
+    assert 'R_0.1_EIS_t0' in df_out.columns, "The 'R 0.1 EIS' column must be correctly formatted with underscores."
 
     # ---------------------------------------------------------
-    # --- VÉRIFICATIONS DE L'INTÉGRITÉ DES DONNÉES EXACTES ----
+    # --- EXACT DATA INTEGRITY VERIFICATIONS -------------------
     # ---------------------------------------------------------
     
-    # F. Données à t0
-    assert df_out['Rs_t0'].iloc[0] == pytest.approx(11.9), "Valeur altérée pour Rs_t0"
-    assert df_out['CPEc_T_t0'].iloc[0] == pytest.approx(4e-10), "Valeur altérée pour CPEc_T_t0"
-    assert df_out['Rc_t0'].iloc[0] == 1436.0, "Valeur altérée pour Rc_t0"
-    assert df_out['Type_t0'].iloc[0] == 'D', "Valeur altérée pour Type_t0"
+    # F. Data at t0
+    assert df_out['Rs_t0'].iloc[0] == pytest.approx(11.9), "Value altered for Rs_t0"
+    assert df_out['CPEc_T_t0'].iloc[0] == pytest.approx(4e-10), "Value altered for CPEc_T_t0"
+    assert df_out['Rc_t0'].iloc[0] == 1436.0, "Value altered for Rc_t0"
+    assert df_out['Type_t0'].iloc[0] == 'D', "Value altered for Type_t0"
 
-    # G. Données au premier passage 24h (t24_0)
-    assert df_out['NaCl_t24_0'].iloc[0] == pytest.approx(0.5), "Valeur altérée pour NaCl_t24_0"
-    assert df_out['Rs_t24_0'].iloc[0] == pytest.approx(10.0), "Valeur altérée pour Rs_t24_0"
-    assert df_out['Rct_t24_0'].iloc[0] == 7075.0, "Valeur altérée pour Rct_t24_0"
+    # G. Data at the first 24h occurrence (t24_0)
+    assert df_out['NaCl_t24_0'].iloc[0] == pytest.approx(0.5), "Value altered for NaCl_t24_0"
+    assert df_out['Rs_t24_0'].iloc[0] == pytest.approx(10.0), "Value altered for Rs_t24_0"
+    assert df_out['Rct_t24_0'].iloc[0] == 7075.0, "Value altered for Rct_t24_0"
 
-    # H. Données au second passage 24h (t24_1)
-    assert df_out['NaCl_t24_1'].iloc[0] == pytest.approx(3.5), "Valeur altérée pour NaCl_t24_1"
-    assert df_out['R_0.1_EIS_t24_1'].iloc[0] == 1219.0, "Valeur altérée pour R_0.1_EIS_t24_1"
+    # H. Data at the second 24h occurrence (t24_1)
+    assert df_out['NaCl_t24_1'].iloc[0] == pytest.approx(3.5), "Value altered for NaCl_t24_1"
+    assert df_out['R_0.1_EIS_t24_1'].iloc[0] == 1219.0, "Value altered for R_0.1_EIS_t24_1"
 
-    # I. Données pour le 96h conservé (qui doit être la ligne avec NaCl = 3.5)
-    assert df_out['NaCl_t96'].iloc[0] == pytest.approx(3.5), "La mauvaise ligne 96h a été conservée (NaCl devrait être 3.5)"
-    assert df_out['Rct_t96'].iloc[0] == 1160.0, "Valeur altérée pour Rct_t96"
-    assert df_out['CPEc_P_t96'].iloc[0] == pytest.approx(0.97), "Valeur altérée pour CPEc_P_t96"
-    
+    # I. Data for the kept 96h row (must be the row with NaCl = 3.5)
+    assert df_out['NaCl_t96'].iloc[0] == pytest.approx(3.5), "The wrong 96h row was kept (NaCl should be 3.5)"
+    assert df_out['Rct_t96'].iloc[0] == 1160.0, "Value altered for Rct_t96"
+    assert df_out['CPEc_P_t96'].iloc[0] == pytest.approx(0.97), "Value altered for CPEc_P_t96"

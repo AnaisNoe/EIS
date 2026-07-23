@@ -1,25 +1,47 @@
+"""
+================================================================================
+EIS COATING CLASSIFICATION — UNIT TESTS FOR concatenate_csv_files.py (TWO REAL SAMPLES)
+================================================================================
+
+WHAT THIS SCRIPT DOES
+--------------------------------------------------------------------------------
+Runs process_and_concat_csvs() (concatenate_csv_files.py) on the real input
+folder and spot-checks two representative samples against known reference
+values:
+    - Sample 1 ("001_2021-11-08"): a file with trailing extra semicolons and
+      a duplicated 24h measurement, used to check the delimiter cleanup and
+      the tN_0/tN_1 duplicate-labeling logic.
+    - Sample 2 ("002_2021-11-23"): a clean but longer file (measurements
+      extend to 120h), used to check that the > 96h time filter correctly
+      drops everything past the cutoff.
+
+Edit INPUT_FOLDER, sample_1_name, and sample_2_name below if you run this
+against a different dataset.
+
+How to run:
+    pytest unit_tests_real_data.py
+================================================================================
+"""
 import pytest
 import pandas as pd
 import os
 
-# Replace 'your_script_name' with the name of your main Python script (without .py)
+# Imports the function under test from concatenate_csv_files.py
 from concatenate_csv_files import process_and_concat_csvs
 
-# Define the actual paths to your folders/files
-# Use the same paths you are using in your terminal
-INPUT_FOLDER = "../raw_csv_files_full"  # Path to the folder containing your CSV files
+# Paths for this test run
+INPUT_FOLDER = "../raw_csv_files_full"  # Path to the folder containing the raw CSV files
 OUTPUT_FILE = "../EIS_full_concatenated_data_test.csv" # A temporary file dedicated to this test
 
 def test_real_data_processing():
-    # 1. Execute the script on your REAL files
+    # 1. Run the function under test on the real input files
     process_and_concat_csvs(INPUT_FOLDER, OUTPUT_FILE)
     
     # 2. Load the generated file
     assert os.path.exists(OUTPUT_FILE), "The output file was not created."
     df_out = pd.read_csv(OUTPUT_FILE, sep=';')
     
-    # 3. Extract the rows corresponding to your two specific samples.
-    # /!\ REPLACE these strings with the actual names of your CSV files (without the .csv extension)
+    # 3. Extract the rows corresponding to the two reference samples
     sample_1_name = "001_2021-11-08" 
     sample_2_name = "002_2021-11-23"
     
